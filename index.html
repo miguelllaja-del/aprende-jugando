@@ -123,6 +123,8 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .cu-nav .chip{font-size:30px;min-width:84px;min-height:64px}
 .cu-nav .chip.nx{background:var(--k);color:#fff}
 .cu-nav .chip:disabled{opacity:.35}
+.cu-nav .chip.play{min-width:150px}
+.cu-nav+.cu-nav{margin-top:10px}
 .dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.18)}.dots i.on{background:var(--k)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:16px}
 .gal button{aspect-ratio:16/9;border-radius:18px;background:#fff center/cover;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.15);position:relative}
@@ -1272,55 +1274,68 @@ let cuSel=null,cuPage=0,cuTok=0;
 function cuentos(){cuSel===null?cuGal():cuRead()}
 function cuGal(){
   const done=st.cuDone||{};
-  app.innerHTML=`<h2 class="cu-h">¿Qué cuento leemos?</h2>
+  app.innerHTML=`<h2 class="cu-h">¿Qué cuento te cuento?</h2>
     <div class="cu-gal">${CUENTOS.map((c,i)=>`<button class="cu-card" data-c="${i}">${scene(c.p[0][0],'mini')}<span class="cu-t">${done[i]?'<b>★</b> ':''}${c.t}</span></button>`).join('')}</div>`;
-  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;cuPage=0;cuRead();scrollTo(0,0)});
+  // al tocar un cuento, la app lo cuenta entero: dice el título, lee cada página y pasa sola a la siguiente
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;cuPage=0;cuPlay=true;cuRead();scrollTo(0,0)});
+}
+let cuPlay=true;
+function cuSpeak(txt,onb,onend){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;u.rate=.82;u.pitch=1.1;
+    if(onb)u.onboundary=onb;
+    // cada página dura un mínimo, aunque la voz falle o termine de golpe
+    const t0=Date.now(),min=1800+txt.length*55;
+    let ended=false;const fin=()=>{if(!ended){ended=true;setTimeout(()=>onend&&onend(),Math.max(0,min-(Date.now()-t0)))}};
+    u.onend=fin;
+    speechSynthesis.speak(u);
+    // por si la voz no avisa que terminó: tiempo estimado según el largo del texto
+    setTimeout(fin,3000+txt.length*130);
+  }catch(e){setTimeout(()=>onend&&onend(),2500)}
 }
 function cuRead(){
   const c=CUENTOS[cuSel],my=++cuTok;
   if(cuPage>=c.p.length)return cuFin();
   const [s,txt]=c.p[cuPage],words=txt.split(' ');
-  let pos=0;const starts=words.map(w=>{const p=pos;pos+=w.length+1;return p});
-  app.innerHTML=`<div class="bar"><button class="chip" id="cuOtros">📚 Otros cuentos</button><span class="cu-title">${c.t}</span>
-      <button class="chip${st.lv.cuAuto?' on':''}" id="cuAuto">Pasar solo</button></div>
+  const intro=cuPage===0?`${c.t}. `:'';
+  let pos=intro.length;const starts=words.map(w=>{const p=pos;pos+=w.length+1;return p});
+  app.innerHTML=`<div class="bar"><button class="chip" id="cuOtros">📚 Otros cuentos</button><span class="cu-title">${c.t}</span><span style="width:120px"></span></div>
     ${scene(s,'big')}
     <p class="cu-txt">${words.map((w,i)=>`<span class="w" data-w="${i}">${w}</span>`).join(' ')}</p>
     <div class="cu-nav"><button class="chip" id="cuPrev" aria-label="Página anterior"${cuPage?'':' disabled'}>◀</button>
-      <span class="dots">${c.p.map((_,i)=>`<i class="${i===cuPage?'on':''}"></i>`).join('')}</span>
-      <button class="chip" id="cuRep" aria-label="Leer otra vez">🔊</button>
-      <button class="chip nx" id="cuNext" aria-label="Página siguiente">▶</button></div>`;
+      <button class="chip nx play" id="cuPlay" aria-label="${cuPlay?'Pausa':'Contar el cuento'}">${cuPlay?'⏸':'▶ Contar'}</button>
+      <button class="chip" id="cuNext" aria-label="Página siguiente">▶</button></div>
+    <div class="cu-nav"><span class="dots">${c.p.map((_,i)=>`<i class="${i===cuPage?'on':''}"></i>`).join('')}</span></div>`;
   const ws=[...app.querySelectorAll('.w')];
   const mark=k=>ws.forEach((w,i)=>w.classList.toggle('hl',i===k));
-  // lee la página e ilumina cada palabra mientras la dice (si la voz del equipo lo permite)
-  const read=()=>{
-    try{
-      speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(txt);
-      u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.15;
-      u.onboundary=e=>{if(my!==cuTok||(e.name&&e.name!=='word'))return;let k=0;starts.forEach((p,i)=>{if(p<=e.charIndex)k=i});mark(k)};
-      u.onend=()=>{if(my!==cuTok)return;mark(-1);
-        if(st.lv.cuAuto&&screen==='cuentos')setTimeout(()=>{if(my===cuTok&&screen==='cuentos'){cuPage++;cuRead()}},1400)};
-      speechSynthesis.speak(u);
-    }catch(e){}
+  // cuenta la página, ilumina cada palabra mientras la dice y pasa sola a la siguiente
+  const tell=()=>cuSpeak(intro+txt,
+    e=>{if(my!==cuTok||(e.name&&e.name!=='word'))return;let k=-1;starts.forEach((p,i)=>{if(p<=e.charIndex)k=i});mark(k)},
+    ()=>{if(my!==cuTok)return;mark(-1);
+      if(cuPlay&&screen==='cuentos')setTimeout(()=>{if(my===cuTok&&cuPlay&&screen==='cuentos'){tone(880,.15,'sine',.12);cuPage++;cuRead()}},1100)});
+  ws.forEach(w=>w.onclick=()=>{cuTok++;cuPlay=false;$('#cuPlay').textContent='▶ Contar';mark(+w.dataset.w);say(w.textContent.replace(/[¡!¿?.,:;…—]/g,''),()=>mark(-1))});
+  $('#cuPlay').onclick=()=>{
+    cuPlay=!cuPlay;
+    if(cuPlay){cuRead()}else{cuTok++;try{speechSynthesis.cancel()}catch(e){};mark(-1);$('#cuPlay').textContent='▶ Contar'}
   };
-  ws.forEach(w=>w.onclick=()=>{cuTok++;mark(+w.dataset.w);say(w.textContent.replace(/[¡!¿?.,:;…—]/g,''),()=>mark(-1))});
-  $('#cuRep').onclick=read;
   $('#cuPrev').onclick=()=>{if(cuPage>0){cuPage--;cuRead()}};
   $('#cuNext').onclick=()=>{tone(660,.12,'sine',.2);cuPage++;cuRead()};
   $('#cuOtros').onclick=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
-  $('#cuAuto').onclick=()=>{st.lv.cuAuto=!st.lv.cuAuto;save();$('#cuAuto').classList.toggle('on',st.lv.cuAuto);
-    if(st.lv.cuAuto&&!speechSynthesis.speaking)read()};
-  setTimeout(()=>{if(my===cuTok)read()},cuPage?250:900);
+  if(cuPlay)setTimeout(()=>{if(my===cuTok)tell()},300);
 }
 function cuFin(){
-  const c=CUENTOS[cuSel];cuTok++;
+  const c=CUENTOS[cuSel],my=++cuTok;
   st.cuDone=st.cuDone||{};st.cuDone[cuSel]=1;save();
-  app.innerHTML=`<div class="cu-title">${c.t}</div>${scene(c.p[c.p.length-1][0],'big')}
+  app.innerHTML=`<div class="bar"><button class="chip" id="cuOtros">📚 Otros cuentos</button><span class="cu-title">${c.t}</span><span style="width:120px"></span></div>
+    ${scene(c.p[c.p.length-1][0],'big')}
     <p class="cu-txt fin">¡Fin!</p>
-    <div class="cu-nav"><button class="chip" id="cuAgain">↺ Otra vez</button><button class="chip nx" id="cuOtros">📚 Otro cuento</button></div>`;
-  $('#cuAgain').onclick=()=>{cuPage=0;cuRead()};
-  $('#cuOtros').onclick=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
-  win(`Terminaste el cuento ${c.t}.`,()=>{});
+    <div class="cu-nav"><button class="chip" id="cuAgain">↺ Contar otra vez</button><button class="chip nx" id="cuMas">📚 Otro cuento</button></div>`;
+  const back=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
+  $('#cuAgain').onclick=()=>{cuPage=0;cuPlay=true;cuRead()};
+  $('#cuOtros').onclick=back;$('#cuMas').onclick=back;
+  cuSpeak('Y colorín colorado, este cuento se ha acabado.',null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
 }
 
 const VIEWS={letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
