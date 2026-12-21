@@ -115,6 +115,10 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .ctl.hit{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
 .done{position:absolute;inset:0;background:rgba(20,20,50,.45);display:grid;place-items:center;padding:16px}
 .done .stage{min-height:0;padding:24px 34px}
+.fel{font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1.05;color:#ec4f97;text-shadow:0 4px 0 rgba(0,0,0,.12);animation:pop .6s}
+#felx{position:fixed;left:50%;top:18vh;transform:translateX(-50%);z-index:35;background:#fff;padding:14px 34px;border-radius:40px;box-shadow:0 10px 0 rgba(0,0,0,.15);pointer-events:none;white-space:nowrap}
+#felx.show{animation:felin 2.6s ease forwards}
+@keyframes felin{0%{transform:translateX(-50%) scale(.3);opacity:0}12%{transform:translateX(-50%) scale(1.15);opacity:1}20%,85%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(.9);opacity:0}}
 .done .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .done .chip{font-size:24px;padding:14px 26px;min-height:60px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -125,6 +129,7 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
   <h2>¡Hola, Elon y Lio!</h2>
   <button id="go">¡A jugar!</button>
 </div>
+<div id="felx" class="fel" hidden>¡Felicitaciones!</div>
 <div id="party" hidden><div class="stage"><img src="img/fiesta.jpg" alt="Elon y Lio celebrando"><div class="ask" id="ptx"></div></div></div>
 <header>
   <button class="round" id="back" aria-label="Volver al inicio" hidden>‹</button>
@@ -276,6 +281,10 @@ function win(text,after){
   st.stars++;save();showStars();
   const sEl=$('#stars');sEl.classList.remove('pop');void sEl.offsetWidth;sEl.classList.add('pop');
   chime();confetti();
+  // en todos los juegos: la voz y un cartel dicen ¡Felicitaciones!
+  text='¡Felicitaciones! '+text.replace(/^¡(Muy bien|Sí)!\s*/,'');
+  const fel=$('#felx');fel.hidden=false;fel.classList.remove('show');void fel.offsetWidth;fel.classList.add('show');
+  clearTimeout(win.ft);win.ft=setTimeout(()=>{fel.hidden=true},2600);
   if(st.stars%10===0){
     text=`¡Llegaste a ${st.stars} estrellas! ¡Fiesta! `+text;
     $('#ptx').textContent=`¡${st.stars} estrellas!`;$('#party').hidden=false;
@@ -620,7 +629,7 @@ function salta(){
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="pad l"><button class="ctl" id="bl" aria-label="Izquierda">◀</button><button class="ctl" id="br" aria-label="Derecha">▶</button></div>
     <div class="pad r"><button class="ctl big" id="bj" aria-label="Saltar">▲</button></div>
-    <div class="done" id="done" hidden><div class="stage"><div class="pic" id="dpic"></div><div class="ask" id="dtx"></div>
+    <div class="done" id="done" hidden><div class="stage"><div class="fel">¡Felicitaciones!</div><div class="pic" id="dpic"></div><div class="ask" id="dtx"></div>
       <div class="row"><button class="chip" id="again">↻ Otra vez</button><button class="chip on" id="nx">Siguiente nivel ▶</button></div></div></div>
     <div class="done" id="pick" hidden><div class="stage"><div class="ask">¿Con quién juegas?</div>
       <div class="heroes">${HEROES.map((h,i)=>`<button data-h="${i+1}" aria-label="Personaje ${i+1}" style="background-image:url(${h.img})"></button>`).join('')}</div></div></div>
@@ -681,7 +690,11 @@ function salta(){
     $('#dtx').textContent=lv.w?seq.join(''):last?'¡Ganaste todos los niveles!':'¡Nivel superado!';
     $('#nx').hidden=last;
     $('#ln').disabled=last;
-    setTimeout(()=>{$('#done').hidden=false;say(lv.w?`¡Muy bien! Dice ${lv.w}.`:last?'¡Ganaste todos los niveles! ¡Eres un campeón!':'¡Lo lograste! Pasaste el nivel.')},500);
+    setTimeout(()=>{
+      $('#done').hidden=false;confetti();
+      [523,659,784,659,784,1047].forEach((f,i)=>tone(f,i===5?.7:.22,'triangle',.25,i*.13));
+      say('¡Felicitaciones! '+(lv.w?`Formaste la palabra ${lv.w}.`:last?'¡Ganaste todos los niveles! ¡Eres un campeón!':`Pasaste el nivel ${li+1}.`));
+    },500);
   }
 
   function update(dt){
