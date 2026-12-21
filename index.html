@@ -97,6 +97,33 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .pc{width:calc(var(--pw)*.62);height:calc(var(--ph)*.62);border-radius:10px;box-shadow:0 5px 0 rgba(0,0,0,.2);touch-action:none;cursor:grab;flex:none;background-repeat:no-repeat}
 .pc.drag{position:fixed;z-index:50;width:var(--pw);height:var(--ph);box-shadow:0 14px 26px rgba(0,0,0,.35);border-radius:4px;cursor:grabbing}
 .slot .pc{width:100%;height:100%;border-radius:0;box-shadow:none;animation:pop .3s}
+/* cuentos */
+.cu-h{margin:4px 0 14px;font-size:clamp(24px,3.4vw,34px)}
+.cu-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.cu-card{background:var(--card);border-radius:24px;padding:8px 8px 12px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px;text-align:center}
+.cu-t{font-size:19px;font-weight:700;line-height:1.2}
+.cu-t b{color:#f5a700}
+.sc{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/9;width:100%;display:flex;flex-direction:column;justify-content:space-between}
+.sc.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sc .sky{display:flex;justify-content:space-around;padding:3% 8% 0;font-size:clamp(28px,6.5vh,62px);line-height:1}
+.sc .main{display:flex;justify-content:center;align-items:flex-end;gap:4%;padding:0 4% 4%;font-size:clamp(48px,14vh,130px);line-height:1}
+.sc .main span{display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.sc .main span:nth-child(2){animation-delay:.4s}.sc .main span:nth-child(3){animation-delay:.8s}.sc .main span:nth-child(4){animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-6%)}}
+.sc.mini .sky{font-size:20px}.sc.mini .main{font-size:44px}.sc.mini .main span{animation:none}
+.bar .cu-title{margin:0;flex:1}
+@media(max-width:560px){.bar .cu-title{visibility:hidden}}
+.sc.big{width:min(100%,calc(40vh*16/9));margin:0 auto;border-radius:28px;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.cu-title{text-align:center;font-size:clamp(20px,2.8vw,28px);font-weight:700;opacity:.7;margin:-4px 0 10px}
+.cu-txt{font-size:clamp(24px,min(3.6vw,5vh),40px);font-weight:700;line-height:1.3;text-align:center;margin:12px auto 8px;max-width:34ch;min-height:2.6em}
+.cu-txt .w{border-radius:10px;padding:0 2px;cursor:pointer;transition:background .15s}
+.cu-txt .w.hl{background:#ffd54a}
+.cu-txt.fin{font-size:clamp(44px,8vw,80px);color:var(--k)}
+.cu-nav{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
+.cu-nav .chip{font-size:30px;min-width:84px;min-height:64px}
+.cu-nav .chip.nx{background:var(--k);color:#fff}
+.cu-nav .chip:disabled{opacity:.35}
+.dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.18)}.dots i.on{background:var(--k)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:16px}
 .gal button{aspect-ratio:16/9;border-radius:18px;background:#fff center/cover;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.15);position:relative}
 .gal button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
@@ -216,6 +243,7 @@ const GAMES={
   salta:{t:'Saltarín',g:heroSvg,k:'#ec4f97',w:1,img:'img/tile-salta.jpg'},
   letras:{t:'Letras',g:'Aa',k:'var(--c1)'},
   palabras:{t:'Leer',g:'Pa',k:'var(--c2)'},
+  cuentos:{t:'Cuentos',g:'',k:'#7b3fc4',w:1,img:'img/rz-abrazo.jpg'},
   numeros:{t:'Números',g:'123',k:'var(--c3)'},
   colores:{t:'Colores',g:'<span class="cd" style="background:#ef3b3b"></span><span class="cd" style="background:#ffd000"></span><span class="cd" style="background:#2f6ff0"></span>',k:'#ff8a1f'},
   formas:{t:'Formas',g:'<svg viewBox="0 0 160 60" width="1.9em" height=".75em" aria-hidden="true" fill="#fff"><polygon points="28,4 54,56 2,56"/><rect x="62" y="6" width="48" height="48" rx="4"/><circle cx="136" cy="30" r="24"/></svg>',k:'#13a3b8'},
@@ -349,6 +377,7 @@ const stopGame=()=>{if(cleanup){cleanup();cleanup=null}};
 function go(s){
   stopGame();
   if(s==='rompe')pzSel=null;
+  if(s==='cuentos')cuSel=null;
   screen=s;tok++;lock=false;
   try{speechSynthesis.cancel()}catch(e){}
   $('#back').hidden=s==='home';
@@ -1091,7 +1120,210 @@ function salta(){
   raf=requestAnimationFrame(loop);
   cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
 }
-const VIEWS={letras,palabras,numeros,colores,formas,salta,animales,casa,rompe,musica};
+/* ---------- cuentos ----------
+   Cada página: [escena, texto]. Escena '@foto' usa img/foto.jpg; si no, 'fondo|cielo|personajes'
+   con emojis separados por espacios (arriba chiquitos, abajo grandes). */
+const CUENTOS=[
+{t:'La torre de bloques',p:[
+ ['@rz-casa-jugando','Elon y Lio juegan con bloques de colores.'],
+ ['@rz-torre','Ponen un bloque, y otro, y otro más. ¡Qué torre tan alta!'],
+ ['@rz-torre-cae','¡Pum! La torre se cae. Los bloques ruedan por el piso.'],
+ ['@rz-juntos','No pasa nada. Elon y Lio se ríen. ¡Vamos a hacerla otra vez!']]},
+{t:'Paseo por el bosque',p:[
+ ['@rz-bosque','Elon y Lio van de paseo al bosque. Hay árboles y flores.'],
+ ['@rz-ardilla','Una ardilla dice hola. Un búho mira desde el árbol.'],
+ ['@rz-conejo','Detrás de una planta sale un conejito blanco.'],
+ ['@rz-abrazo','Ahora tienen muchos amigos: el oso, el búho, el conejo y el pajarito.'],
+ ['@rz-atardecer','El sol se va a dormir. ¡Fue un paseo muy lindo!']]},
+{t:'La casita de los amigos',p:[
+ ['@rz-idea','Elon y Lio tienen una idea: ¡hacer una casita con bloques!'],
+ ['@rz-trayendo','Los animales ayudan. Cada uno trae un bloque.'],
+ ['@rz-casita','Bloque a bloque, la casita queda lista.'],
+ ['@rz-fiesta','¡Hay globos y banderitas! Es una fiesta.'],
+ ['@rz-baile','Todos bailan juntos. Cuando trabajamos juntos, todo sale mejor.']]},
+{t:'El pajarito azul',p:[
+ ['@rz-pajarito','Un pajarito azul llega a la ventana. ¡Pío, pío!'],
+ ['cielo|☁️ ☀️ ☁️|🐦','El pajarito vuela alto, alto, hasta las nubes.'],
+ ['bosque|🌳 🌳|🐦 🥚','Vuelve a su árbol. En su nido hay un huevito.'],
+ ['bosque|🌳 ✨|🐦 🐣','¡Crac! Del huevito sale un pajarito bebé.'],
+ ['bosque|☀️ 🎵|🐦 🐣','Ahora el pajarito azul canta para su bebé.']]},
+{t:'La tortuga y el conejo',p:[
+ ['campo|☀️|🐢 🐇','El conejo corre muy rápido. La tortuga camina despacito.'],
+ ['campo|🚩|🐇 🐢','—¡Hagamos una carrera! —dice el conejo.'],
+ ['campo|🌳 💤|🐇','El conejo corre y corre. Se cansa y se duerme debajo de un árbol.'],
+ ['campo|☀️|🐢','La tortuga no para. Paso a paso, sigue y sigue.'],
+ ['campo|🏁 🎉|🐢 🏆','¡La tortuga gana! Despacito y sin parar, se llega lejos.']]},
+{t:'Los tres cerditos',p:[
+ ['campo|☀️|🐷 🐷 🐷','Había una vez tres cerditos. Cada uno hace su casa.'],
+ ['campo|🌾 🪵|🐷 🐷','El primero hace una casa de paja. El segundo, de palitos.'],
+ ['campo|🧱|🐷 🏠','El tercero hace una casa de ladrillos. ¡Es muy fuerte!'],
+ ['campo|💨 💨|🐺 🏠','Llega el lobo y sopla: ¡fuuu! Los cerditos corren a la casa de ladrillos.'],
+ ['casa|❤️|🐷 🐷 🐷','El lobo sopla y sopla, pero esa casa no se cae. Los tres cerditos están felices.']]},
+{t:'La semillita',p:[
+ ['campo|☁️|🌰','Una semillita duerme debajo de la tierra.'],
+ ['campo|🌧️ 🌧️|💧 🌰','Llueve. La semillita toma agüita.'],
+ ['campo|☀️|🌱','Sale el sol. ¡La semillita despierta y sale una plantita!'],
+ ['campo|☀️|🌿','La plantita crece y crece.'],
+ ['campo|☀️ 🐝|🌻','¡Ahora es un girasol grande y amarillo!']]},
+{t:'La oruga y la mariposa',p:[
+ ['bosque|☀️|🐛 🍃','Una oruguita come hojas. Ñam, ñam.'],
+ ['bosque|🌙|🐛 💤','Está cansada. Se envuelve y duerme mucho tiempo.'],
+ ['bosque|☀️ ✨|🦋','Un día despierta… ¡y es una mariposa!'],
+ ['cielo|☀️ 🌸|🦋 🦋','Vuela entre las flores con sus alas de colores.']]},
+{t:'El osito y la miel',p:[
+ ['bosque|🌳|🐻','Un osito tiene mucha hambre.'],
+ ['bosque|🌳 🐝|🐻 🍯','Encuentra miel. ¡Bzzz! Es de las abejas.'],
+ ['bosque|🐝 🐝|🐻','—¿Me regalan un poquito? —pregunta el osito. —¡Sí! —dicen las abejas.'],
+ ['bosque|🌸 🌼|🐻 🍯 🐝','El osito ayuda a cuidar las flores, y todos comen miel juntos.']]},
+{t:'Buenas noches, luna',p:[
+ ['noche|🌙 ⭐|🏠','Es de noche. La luna brilla en el cielo.'],
+ ['noche|⭐ ⭐ ⭐|🦉','Las estrellas dicen hola. El búho dice: uuh, uuh.'],
+ ['noche|🌙 💤|🐶 🐱','El perrito se duerme. El gatito también.'],
+ ['noche|🌙 ⭐|🛏️ 🧸','Y tú también. Cierra los ojitos. Buenas noches.']]},
+{t:'El pececito y sus amigos',p:[
+ ['mar|🌊|🐠','Un pececito de colores nada solito en el mar.'],
+ ['mar||🐠 🐙','Encuentra un pulpo. —¡Hola! ¿Quieres jugar?'],
+ ['mar||🐠 🐢','Luego encuentra una tortuga. —¡Yo también quiero jugar!'],
+ ['mar|🐳|🐠 🐙 🐢','Ahora nadan juntos. ¡El mar es más divertido con amigos!']]},
+{t:'El dinosaurio amable',p:[
+ ['selva|🌴 🌋|🦕','Un dinosaurio muy grande vive en la selva.'],
+ ['selva|🌴|🦕 🐒','Los animalitos le tienen miedo, porque es muy grande.'],
+ ['selva|🍌 🌴|🦕 🐒','Un día, el dinosaurio baja los plátanos del árbol para el monito.'],
+ ['selva|☀️ 🦜|🦕 🐒','—¡Gracias! —dice el mono. Ahora todos saben que es grande y amable.']]},
+{t:'El cohete a la luna',p:[
+ ['campo|☀️|🚀 👨‍🚀','Un astronauta sube a su cohete.'],
+ ['noche|⭐|🚀','Cinco, cuatro, tres, dos, uno… ¡despegue!'],
+ ['espacio|⭐ 🪐 ⭐|🚀','Vuela entre las estrellas y los planetas.'],
+ ['espacio|🌍 ⭐|👨‍🚀 🚩','Llega a la luna. Salta, salta. ¡Qué liviano!'],
+ ['espacio|🌙|🚀 🌍','Luego vuelve a casa para contar su aventura.']]},
+{t:'El gatito y la lana',p:[
+ ['casa|🖼️|🐱 🧶','Un gatito ve una pelota de lana.'],
+ ['casa||🐱 🧶','La empuja con la patita. ¡La pelota rueda!'],
+ ['casa|🪑|🐱 🧶','La lana se enreda en la silla, en la mesa… ¡y en el gatito!'],
+ ['casa|❤️|🧒 🐱','Una niña lo ayuda a salir. Miau, gracias.']]},
+{t:'La gallina y sus huevitos',p:[
+ ['granja|☀️|🐔 🥚 🥚 🥚','La gallina tiene tres huevitos.'],
+ ['granja|☀️|🐔 🐣 🥚 🥚','¡Crac! Sale un pollito. Uno.'],
+ ['granja|☀️|🐔 🐣 🐣 🥚','¡Crac! Sale otro pollito. Dos.'],
+ ['granja|☀️ 🎉|🐔 🐣 🐣 🐣','¡Crac! Sale el último. ¡Tres pollitos! Pío, pío, pío.']]},
+{t:'El león y el ratón',p:[
+ ['selva|☀️ 💤|🦁','Un león duerme bajo el sol.'],
+ ['selva|☀️|🦁 🐭','Un ratoncito pasa y lo despierta. El león lo deja ir.'],
+ ['selva|🕸️|🦁','Otro día, el león queda atrapado en una red.'],
+ ['selva|🕸️|🦁 🐭','El ratoncito muerde la red, cric, cric… ¡y lo libera!'],
+ ['selva|❤️|🦁 🐭','Ahora son amigos. Los pequeños también pueden ayudar.']]},
+{t:'La nube y el arcoíris',p:[
+ ['cielo|☁️|🌻 🌷','Una nube pasea por el cielo. Abajo, las flores tienen sed.'],
+ ['cielo|🌧️|🌻 🌷','La nube suelta gotitas de lluvia. Las flores toman agua.'],
+ ['cielo|☀️ 🌈|🌻 🌷','Sale el sol y aparece un arcoíris. ¡Qué lindo!'],
+ ['cielo|☁️ 🌈|🌻 🌷 🦋','La nube está feliz. ¡Ayudó a las flores!']]},
+{t:'El muñeco de nieve',p:[
+ ['nieve|❄️ ❄️ ❄️|🏠','Cae nieve blanca. Todo está frío.'],
+ ['nieve|❄️|🧒 ⛄','Un niño hace un muñeco de nieve.'],
+ ['nieve|☀️|⛄ 🥕','Le pone una zanahoria de nariz. ¡Qué gracioso!'],
+ ['nieve|❄️ ❤️|🧒 ⛄ 🧣','Le presta su bufanda para que no tenga frío.']]},
+{t:'El perrito y su hueso',p:[
+ ['campo|☀️|🐶 🦴','Un perrito tiene un hueso. ¡Le encanta!'],
+ ['campo|🌳|🐶 🕳️','Lo esconde en un hoyo para guardarlo.'],
+ ['campo|🌳|🐶 ❓','Al otro día no se acuerda. ¿Dónde está mi hueso?'],
+ ['campo|🌳 ✨|🐶 🦴','Huele por aquí, huele por allá… ¡Aquí está! Guau, guau.']]},
+{t:'Los colores del arcoíris',p:[
+ ['cielo|🌈|🍎','El rojo es como la manzana.'],
+ ['cielo|🌈|🍊','El naranja es como la naranja.'],
+ ['cielo|🌈|🍌','El amarillo es como el plátano.'],
+ ['campo|🌈|🐸','El verde es como el sapito.'],
+ ['mar|🌈|🐳','El azul es como el mar.'],
+ ['cielo|🌈|🍇','El morado es como las uvas.'],
+ ['cielo|☀️ ☁️|🌈','¡Todos juntos hacen el arcoíris!']]},
+{t:'El tren de los animales',p:[
+ ['campo|☀️|🚂','¡Chu, chu! Llega el tren.'],
+ ['campo|☀️|🚂 🐶','Sube un perro. Uno.'],
+ ['campo|☀️|🚂 🐱 🐱','Suben dos gatos. Uno, dos.'],
+ ['campo|☀️|🚂 🐰 🐰 🐰','Suben tres conejos. Uno, dos, tres.'],
+ ['campo|🐶 🐱 🐱 🐰 🐰 🐰|🚂','¡Seis amigos van de paseo! Chu, chu.']]},
+{t:'El sapito saltarín',p:[
+ ['campo|☀️|🐸 💧','Un sapito salta en el charco. ¡Plic, plac!'],
+ ['campo|☀️|🐸 🍃 🪨','Salta a una hoja. Salta a una piedra.'],
+ ['campo|🌸|🐸 🐞','Ve una mariquita. —¡Hola, amiga!'],
+ ['noche|🌙 ⭐|🐸 🎵','En la noche canta: croac, croac. ¡Buenas noches, sapito!']]},
+{t:'La abejita trabajadora',p:[
+ ['campo|☀️|🐝 🌼','Una abejita vuela de flor en flor.'],
+ ['campo|🌸 🌷|🐝','Junta el polen y lo lleva a su casa.'],
+ ['bosque|🌳|🐝 🐝 🐝','En la colmena todas trabajan juntas.'],
+ ['bosque|☀️|🍯','¡Así hacen la miel dulce! Gracias, abejitas.']]},
+{t:'Un día en la playa',p:[
+ ['playa|☀️|🧒 🏖️','Hoy vamos a la playa. ¡Hace calor!'],
+ ['playa|☀️|🧒 🏰','Hacemos un castillo de arena.'],
+ ['playa|☀️|🦀 🐚','Un cangrejo camina de lado. ¡Y encontramos una conchita!'],
+ ['mar|🌊|🐬','Nos mojamos en las olas. ¡Mira, un delfín!'],
+ ['playa|🌅|🧒 🍦','Al final, un helado rico. ¡Qué lindo día!']]}
+];
+const SCBG={campo:['#8fd3ff','#d6f1ff','#7cc957'],bosque:['#a5dcb5','#e2f5e0','#4f9a45'],granja:['#9fdcff','#e3f6ff','#a5d36a'],
+  mar:['#7fd6ff','#3aa0e0','#1f6fb8'],playa:['#7fd0ff','#d8f3ff','#f5d58c'],cielo:['#6ec6ff','#e3f5ff','#e3f5ff'],
+  noche:['#141a4a','#36418f','#2b3274'],espacio:['#05051f','#1b1b4d','#1b1b4d'],casa:['#ffe6bf','#fff3dc','#d6a46a'],
+  selva:['#9ad99a','#d9f2c9','#3e8e3a'],nieve:['#bcdcff','#eef6ff','#ffffff']};
+function scene(s,cls=''){
+  if(s[0]==='@')return `<div class="sc ph ${cls}"><img src="img/${s.slice(1)}.jpg" alt="" loading="lazy"></div>`;
+  const [bg,sky,main]=s.split('|'),[a,b,g]=SCBG[bg]||SCBG.campo;
+  const sp=x=>(x||'').split(' ').filter(Boolean).map(e=>`<span>${e}</span>`).join('');
+  return `<div class="sc ${cls}" style="background:linear-gradient(${a},${b} 72%,${g} 72%)"><div class="sky">${sp(sky)}</div><div class="main">${sp(main)}</div></div>`;
+}
+let cuSel=null,cuPage=0,cuTok=0;
+function cuentos(){cuSel===null?cuGal():cuRead()}
+function cuGal(){
+  const done=st.cuDone||{};
+  app.innerHTML=`<h2 class="cu-h">¿Qué cuento leemos?</h2>
+    <div class="cu-gal">${CUENTOS.map((c,i)=>`<button class="cu-card" data-c="${i}">${scene(c.p[0][0],'mini')}<span class="cu-t">${done[i]?'<b>★</b> ':''}${c.t}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;cuPage=0;cuRead();scrollTo(0,0)});
+}
+function cuRead(){
+  const c=CUENTOS[cuSel],my=++cuTok;
+  if(cuPage>=c.p.length)return cuFin();
+  const [s,txt]=c.p[cuPage],words=txt.split(' ');
+  let pos=0;const starts=words.map(w=>{const p=pos;pos+=w.length+1;return p});
+  app.innerHTML=`<div class="bar"><button class="chip" id="cuOtros">📚 Otros cuentos</button><span class="cu-title">${c.t}</span>
+      <button class="chip${st.lv.cuAuto?' on':''}" id="cuAuto">Pasar solo</button></div>
+    ${scene(s,'big')}
+    <p class="cu-txt">${words.map((w,i)=>`<span class="w" data-w="${i}">${w}</span>`).join(' ')}</p>
+    <div class="cu-nav"><button class="chip" id="cuPrev" aria-label="Página anterior"${cuPage?'':' disabled'}>◀</button>
+      <span class="dots">${c.p.map((_,i)=>`<i class="${i===cuPage?'on':''}"></i>`).join('')}</span>
+      <button class="chip" id="cuRep" aria-label="Leer otra vez">🔊</button>
+      <button class="chip nx" id="cuNext" aria-label="Página siguiente">▶</button></div>`;
+  const ws=[...app.querySelectorAll('.w')];
+  const mark=k=>ws.forEach((w,i)=>w.classList.toggle('hl',i===k));
+  // lee la página e ilumina cada palabra mientras la dice (si la voz del equipo lo permite)
+  const read=()=>{
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(txt);
+      u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.15;
+      u.onboundary=e=>{if(my!==cuTok||(e.name&&e.name!=='word'))return;let k=0;starts.forEach((p,i)=>{if(p<=e.charIndex)k=i});mark(k)};
+      u.onend=()=>{if(my!==cuTok)return;mark(-1);
+        if(st.lv.cuAuto&&screen==='cuentos')setTimeout(()=>{if(my===cuTok&&screen==='cuentos'){cuPage++;cuRead()}},1400)};
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  ws.forEach(w=>w.onclick=()=>{cuTok++;mark(+w.dataset.w);say(w.textContent.replace(/[¡!¿?.,:;…—]/g,''),()=>mark(-1))});
+  $('#cuRep').onclick=read;
+  $('#cuPrev').onclick=()=>{if(cuPage>0){cuPage--;cuRead()}};
+  $('#cuNext').onclick=()=>{tone(660,.12,'sine',.2);cuPage++;cuRead()};
+  $('#cuOtros').onclick=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
+  $('#cuAuto').onclick=()=>{st.lv.cuAuto=!st.lv.cuAuto;save();$('#cuAuto').classList.toggle('on',st.lv.cuAuto);
+    if(st.lv.cuAuto&&!speechSynthesis.speaking)read()};
+  setTimeout(()=>{if(my===cuTok)read()},cuPage?250:900);
+}
+function cuFin(){
+  const c=CUENTOS[cuSel];cuTok++;
+  st.cuDone=st.cuDone||{};st.cuDone[cuSel]=1;save();
+  app.innerHTML=`<div class="cu-title">${c.t}</div>${scene(c.p[c.p.length-1][0],'big')}
+    <p class="cu-txt fin">¡Fin!</p>
+    <div class="cu-nav"><button class="chip" id="cuAgain">↺ Otra vez</button><button class="chip nx" id="cuOtros">📚 Otro cuento</button></div>`;
+  $('#cuAgain').onclick=()=>{cuPage=0;cuRead()};
+  $('#cuOtros').onclick=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
+  win(`Terminaste el cuento ${c.t}.`,()=>{});
+}
+
+const VIEWS={letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
 
 /* ---------- arranque ---------- */
 $('#back').onclick=()=>go('home');
