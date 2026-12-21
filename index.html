@@ -79,9 +79,9 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .bar.inst .chip.beat.on{background:#39ff88;animation:pulse .46s infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 /* bienvenida y efectos */
-#start{position:fixed;inset:0;background:url(img/inicio.jpg) center/cover,#8fd3ff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;z-index:20;text-align:center;padding:4vh 20px 6vh}
+#start{position:fixed;top:0;right:0;bottom:0;left:0;background:url(img/inicio.jpg) center/cover,#8fd3ff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;z-index:20;text-align:center;padding:4vh 20px 6vh}
 #start h2{font-size:clamp(40px,8vw,80px);line-height:1.05;margin:0;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 0 28px rgba(0,0,0,.45)}
-#party{position:fixed;inset:0;z-index:40;background:rgba(20,20,50,.5);display:grid;place-items:center;padding:16px}
+#party{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(20,20,50,.5);display:grid;place-items:center;padding:16px}
 #party img,.done img{width:min(560px,80vw);max-height:52vh;object-fit:cover;border-radius:22px;display:block}
 .tile.ph{justify-content:flex-end}
 .tile.ph .n{padding:6px 18px;border-radius:24px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
@@ -90,7 +90,7 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .pz{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-aspect-ratio:1/1){.pz{grid-template-columns:minmax(0,1fr)}}
 .board{position:relative;aspect-ratio:16/9;display:grid;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 8px 0 rgba(0,0,0,.12)}
-.board::before{content:"";position:absolute;inset:0;background:var(--pimg) center/cover;opacity:.25;pointer-events:none}
+.board::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--pimg) center/cover;opacity:.25;pointer-events:none}
 .slot{border:2px dashed rgba(0,0,0,.3);position:relative}
 .board.full .slot{border-color:transparent}
 .tray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:flex-start;background:var(--soft);border-radius:20px;padding:12px;min-height:120px}
@@ -159,7 +159,7 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .ctl{width:clamp(78px,11vw,108px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.88);color:#2b2140;font-size:clamp(34px,5vw,46px);font-weight:700;box-shadow:0 7px 0 rgba(0,0,0,.22);touch-action:none;display:grid;place-items:center}
 .ctl.big{width:clamp(96px,14vw,136px);background:#ff5d5d;color:#fff;box-shadow:0 7px 0 #c23c3c}
 .ctl.hit{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
-.done{position:absolute;inset:0;background:rgba(20,20,50,.45);display:grid;place-items:center;padding:16px}
+.done{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(20,20,50,.45);display:grid;place-items:center;padding:16px}
 .done .stage{min-height:0;padding:24px 34px}
 .fel{font-size:clamp(40px,7vw,68px);font-weight:700;line-height:1.05;color:#ec4f97;text-shadow:0 4px 0 rgba(0,0,0,.12);animation:pop .6s}
 #felx{position:fixed;left:50%;top:18vh;transform:translateX(-50%);z-index:35;background:#fff;padding:14px 34px;border-radius:40px;box-shadow:0 10px 0 rgba(0,0,0,.15);pointer-events:none;white-space:nowrap}
@@ -168,6 +168,25 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .done .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .done .chip{font-size:24px;padding:14px 26px;min-height:60px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* control remoto: el elemento elegido se ve con un anillo grande */
+.tv button:focus{outline:none}
+.tv button.foc,.tv .pc.foc{outline:none;box-shadow:0 0 0 5px #fff,0 0 0 13px #e6007a;transform:scale(1.05);z-index:3}
+.tv .cu-card.foc,.tv .opt.foc,.tv .key.foc,.tv .chip.foc{position:relative}
+.tv .pz.n4 .tray .pc:not(.drag){width:calc(var(--pw)*.38);height:calc(var(--ph)*.38)}.tv .tray .pc:not(.drag){width:calc(var(--pw)*.52);height:calc(var(--ph)*.52)}.tv .pz .slot .pc{width:100%;height:100%}
+.slot:focus,.pc:focus{outline:none}
+.tv .slot.foc::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border:9px solid #e6007a;box-shadow:inset 0 0 0 4px #fff;z-index:2}
+.pc.sel{box-shadow:0 0 0 5px #fff,0 0 0 12px #ffb800;opacity:.6}
+.ghost{position:absolute;top:0;right:0;bottom:0;left:0;opacity:.8;pointer-events:none;background-repeat:no-repeat}
+.board.pick .slot{cursor:pointer}
+.tvhint{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#2b2140;font-size:20px;font-weight:700;padding:6px 20px;border-radius:24px;white-space:nowrap}
+.rc .tvhint{display:block}.rc .pad{display:none}
+.done img{max-height:34vh}
+/* navegadores de televisores antiguos */
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#ffe873;--ink:#2b2140;--card:#fff;--soft:#fff7c9}}
+@supports not (aspect-ratio:1){
+.board{height:38vw;max-height:470px}.sc{height:150px}.sc.big{height:40vh;width:71vh;max-width:100%}.gal button{height:120px}
+.heroes button{height:22vw;width:22vw;max-width:200px;max-height:200px}.dot{height:12vw;width:12vw;max-width:120px;max-height:120px}
+.ctl{width:90px;height:90px}.ctl.big{width:120px;height:120px}}
 </style>
 </head>
 <body>
@@ -187,6 +206,10 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 
 <script>
 {
+// funciones que faltan en navegadores de televisores antiguos
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?this.length+i:i]}});
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 const $=s=>document.querySelector(s), app=$('#app');
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -346,7 +369,7 @@ function say(t,cb){
     u.rate=.85;u.pitch=1.15;
     if(cb){u.onend=cb;u.onerror=cb}
     speechSynthesis.speak(u);
-  }catch(e){cb&&cb()}
+  }catch(e){if(cb)setTimeout(cb,1500)} // televisor sin voz: deja tiempo para mirar
 }
 
 /* ---------- sonidos ---------- */
@@ -381,6 +404,7 @@ function go(s){
   if(s==='rompe')pzSel=null;
   if(s==='cuentos')cuSel=null;
   screen=s;tok++;lock=false;
+  if(s!=='home')pushBack();
   try{speechSynthesis.cancel()}catch(e){}
   $('#back').hidden=s==='home';
   $('#title').textContent=s==='home'?'Aprende jugando':GAMES[s].t;
@@ -421,7 +445,7 @@ function home(){
   app.innerHTML=`<div class="tiles">${Object.entries(GAMES).map(([id,g])=>
     g.img?`<button class="tile ph${g.w?' wide':''}" data-g="${id}" style="background:url(${g.img}) center 22%/cover,${g.k}"><span></span><span class="n" style="background:${g.k}">${g.t}</span></button>`
     :`<button class="tile${g.w?' wide':''}" data-g="${id}" style="background:${g.k}"><span class="g">${g.g}</span><span class="n">${g.t}</span></button>`).join('')}</div>
-  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en esta tableta.</p>`;
+  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en este aparato. En el televisor se juega con el control remoto: flechas para moverse, OK para elegir y Volver para regresar.</p>`;
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{say(GAMES[b.dataset.g].t);go(b.dataset.g)});
 }
 
@@ -677,10 +701,10 @@ function musica(){
     else{startBeat();$('#beat').classList.add('on');say('¡Ritmo tecno! Toca las teclas encima del ritmo.')}
   };
   cleanup=stopBeat;
-  const mark=()=>{keys.forEach(k=>k.classList.remove('next'));if(song&&idx<song.length)keys[song[idx]].classList.add('next')};
+  const mark=()=>{keys.forEach(k=>k.classList.remove('next'));if(song&&idx<song.length){const k=keys[song[idx]];k.classList.add('next');if(tvOn()&&document.activeElement.classList.contains('key'))focusEl(k)}};
   const hit=i=>{sound(i);const k=keys[i];k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),160)};
-  keys.forEach(k=>k.onpointerdown=e=>{
-    e.preventDefault();if(lock)return;demo++;
+  keys.forEach(k=>k._ok=k.onpointerdown=e=>{
+    if(e)e.preventDefault();if(lock)return;demo++;
     const i=+k.dataset.i;hit(i);
     if(song&&i===song[idx]){idx++;mark();if(idx===song.length)win('¡Tocaste toda la canción!',musica)}
   });
@@ -801,7 +825,7 @@ const casa=()=>quiz('casa',HOUSE,[['nombre','¿Dónde está?'],['uso','¿Para qu
   t=>`¡Muy bien! ${cap(t.a)} ${t.n}.`);
 
 /* ---------- rompecabezas ---------- */
-let pzSel=null;
+let pzSel=null,pzCancel=null;
 // galería: los niños eligen qué imagen armar; las ya armadas llevan una estrella
 function rompeGal(){
   const done=st.pzDone||[];
@@ -823,26 +847,52 @@ function rompe(){
   const cells=Array.from({length:n},(_,i)=>i);
   const bg=i=>`background-image:url(${src});background-size:${c*100}% ${r*100}%;background-position:${(i%c)/(c-1)*100}% ${Math.floor(i/c)/(r-1)*100}%`;
   app.innerHTML=levelBar('rompe',[[4,'4 piezas'],[6,'6 piezas'],[9,'9 piezas']],'<button class="chip" id="gal">▦ Elegir otro</button>'+speakerBtn)+
-   `<div class="pz" id="pz"><div class="board" id="board" style="--pimg:url(${src});grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">
-     ${cells.map(i=>`<div class="slot" data-i="${i}"></div>`).join('')}</div>
-     <div class="tray" id="tray">${shuffle(cells).map(i=>`<div class="pc" data-i="${i}" style="${bg(i)}"></div>`).join('')}</div></div>`;
+   `<div class="pz n${n}" id="pz"><div class="board" id="board" style="--pimg:url(${src});grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">
+     ${cells.map(i=>`<div class="slot" data-i="${i}" tabindex="-1"></div>`).join('')}</div>
+     <div class="tray" id="tray">${shuffle(cells).map(i=>`<div class="pc" data-i="${i}" tabindex="-1" style="${bg(i)}"></div>`).join('')}</div></div>`;
   bindLevels('rompe',rompe);
   $('#gal').onclick=()=>{pzSel=null;rompeGal()};
-  const q='Arma el rompecabezas. Arrastra cada pieza a su lugar.';
+  const q=tvOn()?'Arma el rompecabezas. Elige una pieza y después su lugar.':'Arma el rompecabezas. Arrastra cada pieza a su lugar.';
   $('#rep').onclick=()=>say(q);
   say(q);
   const pzEl=$('#pz'),board=$('#board'),tray=$('#tray'),slots=[...board.children];
   const size=()=>{const s=slots[0].getBoundingClientRect();pzEl.style.setProperty('--pw',s.width+'px');pzEl.style.setProperty('--ph',s.height+'px')};
   const ro=new ResizeObserver(size);ro.observe(board);size();
-  cleanup=()=>ro.disconnect();
-  let placed=0,miss=0;
+  cleanup=()=>{ro.disconnect();pzCancel=null};
+  let placed=0,miss=0,sel=null;
+  // sin arrastrar (control remoto, puntero o un toque): se elige la pieza y después el lugar
+  const ghost=document.createElement('div');ghost.className='ghost';
+  const unselect=()=>{if(sel)sel.classList.remove('sel');sel=null;ghost.remove();board.classList.remove('pick')};
+  const select=pc=>{
+    if(lock||pc.parentElement!==tray)return;
+    const same=sel===pc;unselect();if(same)return;
+    sel=pc;pc.classList.add('sel');board.classList.add('pick');ghost.style.cssText=bg(+pc.dataset.i);
+    tone(440,.08,'sine',.15);
+    if(tvOn())focusEl(slots.find(s=>!s.querySelector('.pc')));
+  };
+  pzCancel=()=>{if(!sel)return false;const pc=sel;unselect();focusEl(pc);return true};
+  const place=(pc,slot)=>{
+    unselect();slot.appendChild(pc);placed++;
+    tone(660,.12,'triangle',.25);tone(880,.18,'triangle',.2,.08);
+    if(placed===n){
+      board.classList.add('full');
+      st.pzDone=[...new Set([...(st.pzDone||[]),pz.id])];save();
+      win(cap0,()=>{const my=tok;setTimeout(()=>{if(my===tok&&pzSel===pz){pzSel=null;rompeGal()}},1500)});
+    }else if(tvOn())focusEl(tray.querySelector('.pc'));
+  };
+  const wrong=()=>{oops();if(++miss%3===1)say('Ahí no va. Mira bien el dibujo.')};
+  slots.forEach(s=>{
+    s._foc=s.onmouseenter=()=>{if(sel&&!s.querySelector('.pc'))s.appendChild(ghost)};
+    s._ok=s.onclick=()=>{if(!sel||lock||s.querySelector('.pc'))return;s.dataset.i===sel.dataset.i?place(sel,s):wrong()};
+  });
   tray.querySelectorAll('.pc').forEach(pc=>{
-    let dx=0,dy=0,drag=false;
+    let dx=0,dy=0,drag=false,x0=0,y0=0;
+    pc._ok=()=>select(pc);
     pc.onpointerdown=e=>{
       if(lock||pc.parentElement!==tray)return;
       e.preventDefault();try{pc.setPointerCapture(e.pointerId)}catch(x){}
       const s=slots[0].getBoundingClientRect();
-      dx=s.width/2;dy=s.height/2;drag=true;
+      dx=s.width/2;dy=s.height/2;drag=true;x0=e.clientX;y0=e.clientY;
       pc.classList.add('drag');pc.style.left=e.clientX-dx+'px';pc.style.top=e.clientY-dy+'px';
       tone(440,.08,'sine',.15);
     };
@@ -852,17 +902,10 @@ function rompe(){
       const slot=slots[+pc.dataset.i],s=slot.getBoundingClientRect();
       const cx=e.clientX,cy=e.clientY;
       pc.classList.remove('drag');pc.style.left=pc.style.top='';
-      if(Math.abs(cx-(s.left+s.width/2))<s.width*.6&&Math.abs(cy-(s.top+s.height/2))<s.height*.6){
-        slot.appendChild(pc);placed++;
-        tone(660,.12,'triangle',.25);tone(880,.18,'triangle',.2,.08);
-        if(placed===n){
-          board.classList.add('full');
-          st.pzDone=[...new Set([...(st.pzDone||[]),pz.id])];save();
-          win(cap0,()=>{const my=tok;setTimeout(()=>{if(my===tok){pzSel=null;rompeGal()}},1500)});
-        }
-      }else{
-        oops();if(++miss%3===1)say('Ahí no va. Mira bien el dibujo.');
-      }
+      if(e.type==='pointercancel')return;
+      if(Math.hypot(cx-x0,cy-y0)<12)return select(pc);
+      if(Math.abs(cx-(s.left+s.width/2))<s.width*.6&&Math.abs(cy-(s.top+s.height/2))<s.height*.6)place(pc,slot);
+      else wrong();
     };
     pc.onpointerup=drop;pc.onpointercancel=drop;
   });
@@ -912,6 +955,7 @@ function salta(){
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="pad l"><button class="ctl" id="bl" aria-label="Izquierda">◀</button><button class="ctl" id="br" aria-label="Derecha">▶</button></div>
     <div class="pad r"><button class="ctl big" id="bj" aria-label="Saltar">▲</button></div>
+    <div class="tvhint">◀ ▶ caminar &nbsp;·&nbsp; OK saltar &nbsp;·&nbsp; ▼ opciones</div>
     <div class="done" id="done" hidden><div class="stage"><div class="fel">¡Felicitaciones!</div><div class="pic" id="dpic"></div><div class="ask" id="dtx"></div>
       <div class="row"><button class="chip" id="again">↻ Otra vez</button><button class="chip on" id="nx">Siguiente nivel ▶</button></div></div></div>
     <div class="done" id="pick" hidden><div class="stage"><div class="ask">¿Con quién juegas?</div>
@@ -935,11 +979,26 @@ function salta(){
   const bj=$('#bj');
   bj.onpointerdown=e=>{e.preventDefault();jumpBuf=180;bj.classList.add('hit')};
   bj.onpointerup=bj.onpointercancel=bj.onpointerleave=()=>bj.classList.remove('hit');
+  // con el control remoto no se puede apretar flecha y OK a la vez: el salto sigue hacia donde caminaba
+  let lastDir=0,lastDirT=-1e9,air=0,goal=null;
+  const setDir=(k,d)=>{keys.l=keys.r=false;keys[k]=true;lastDir=d;lastDirT=performance.now();air=0;goal=null};
   const kd=e=>{
-    if(e.key==='ArrowLeft')keys.l=true;else if(e.key==='ArrowRight')keys.r=true;
-    else if(e.key==='ArrowUp'||e.key===' '){jumpBuf=180;e.preventDefault()}
+    const c=e.keyCode;
+    if(c===37)setDir('l',-1);else if(c===39)setDir('r',1);
+    else if(c===38||c===32||c===13){
+      e.preventDefault();if(e.repeat)return;
+      jumpBuf=180;goal=null;if(performance.now()-lastDirT<700)air=lastDir;
+    }
   };
-  const ku=e=>{if(e.key==='ArrowLeft')keys.l=false;else if(e.key==='ArrowRight')keys.r=false};
+  const ku=e=>{const c=e.keyCode;if(c===37){keys.l=false;lastDirT=performance.now()}else if(c===39){keys.r=false;lastDirT=performance.now()}};
+  const kb=()=>{keys.l=keys.r=false};
+  addEventListener('blur',kb);
+  // con puntero (control tipo mouse): el personaje va hacia donde se hace clic y salta si es arriba
+  cv.onpointerdown=e=>{
+    if(e.pointerType!=='mouse')return;
+    const b=cv.getBoundingClientRect(),k=ch/H;
+    goal={x:(e.clientX-b.left)/k+camX,y:(e.clientY-b.top)/k,t:4000};
+  };
   addEventListener('keydown',kd);addEventListener('keyup',ku);
   gw.oncontextmenu=e=>e.preventDefault();
 
@@ -984,7 +1043,13 @@ function salta(){
     const f=Math.min(dt/16.67,2.5);
     t+=dt;
     if(!done){
-      const dir=(keys.r?1:0)-(keys.l?1:0);
+      let dir=(keys.r?1:0)-(keys.l?1:0);
+      if(!dir&&air)dir=air;
+      if(goal){
+        const gx=goal.x-p.x;goal.t-=dt;
+        if(goal.y<p.y-110&&p.on&&Math.abs(gx)<110){jumpBuf=180;goal.y=1e4}
+        if(Math.abs(gx)<12||goal.t<0){if(p.on&&jumpBuf<=0)goal=null}else dir=Math.sign(gx);
+      }
       p.vx+=(dir*5.4-p.vx)*Math.min(1,.28*f);
       if(dir)p.face=dir;
       p.x=Math.max(34,Math.min(W-34,p.x+p.vx*f));
@@ -998,6 +1063,7 @@ function salta(){
     const wasOn=p.on;p.on=false;
     if(p.y>=G){if(!wasOn&&p.vy>6)p.sq=1;p.y=G;p.vy=0;p.on=true}
     for(const pl of plats)if(p.vy>=0&&py<=pl.y+1&&p.y>=pl.y&&p.x>pl.x-12&&p.x<pl.x+pl.w+12){if(!wasOn&&p.vy>6)p.sq=1;p.y=pl.y;p.vy=0;p.on=true}
+    if(p.on&&jumpBuf<=0)air=0;
     p.sq*=Math.pow(.86,f);
 
     if(!done){
@@ -1120,7 +1186,7 @@ function salta(){
     raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
-  cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+  cleanup=()=>{cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',kb)};
 }
 /* ---------- cuentos ----------
    Cada página: [escena, texto]. Escena '@foto' usa img/foto.jpg; si no, 'fondo|cielo|personajes'
@@ -1293,7 +1359,7 @@ function cuSpeak(txt,onb,onend){
     speechSynthesis.speak(u);
     // por si la voz no avisa que terminó: tiempo estimado según el largo del texto
     setTimeout(fin,3000+txt.length*130);
-  }catch(e){setTimeout(()=>onend&&onend(),2500)}
+  }catch(e){setTimeout(()=>onend&&onend(),2500+txt.length*80)}
 }
 function cuRead(){
   const c=CUENTOS[cuSel],my=++cuTok;
@@ -1340,8 +1406,113 @@ function cuFin(){
 
 const VIEWS={letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
 
+/* ---------- control remoto del televisor ----------
+   Flechas: moverse. OK: elegir. Volver: pantalla anterior. En Música, los números 1 a 8 tocan las teclas. */
+var pushed=false,ignorePop=false,lastFocus={},autoFocusAt=0;
+function tvOn(){return document.body.classList.contains('tv')}
+if(/\bTV\b|SmartTV|SMART-TV|Tizen|Web0S|BRAVIA|\bAFT|HbbTV|CrKey|NetCast|VIDAA/i.test(navigator.userAgent))document.body.classList.add('tv');
+// el botón Volver del control retrocede en el historial: así vuelve al menú en vez de cerrar la página
+function pushBack(){if(!pushed)try{history.pushState({juego:1},'');pushed=true}catch(e){}}
+function goBack(){
+  if(pzCancel&&pzCancel())return true;
+  if(screen==='cuentos'&&cuSel!==null){cuTok++;try{speechSynthesis.cancel()}catch(e){}cuSel=null;cuGal();return true}
+  if(screen==='rompe'&&pzSel){tok++;lock=false;stopGame();pzSel=null;rompeGal();return true}
+  if(screen!=='home'){go('home');return false}
+  return false;
+}
+addEventListener('popstate',()=>{
+  if(ignorePop){ignorePop=false;return}
+  pushed=false;if(goBack())pushBack();
+});
+const shown=e=>e&&e.isConnected&&!e.disabled&&e.getClientRects().length>0;
+const overlay=()=>[$('#start'),$('#done'),$('#pick')].find(shown);
+function targets(){
+  const o=overlay();
+  const list=o?o.querySelectorAll('button'):document.querySelectorAll('header button,#app button:not(.ctl),#tray .pc,.board.pick .slot');
+  return [...list].filter(e=>shown(e)&&!(e.classList.contains('slot')&&e.querySelector('.pc')));
+}
+// el anillo usa una clase propia: en algunos televisores :focus no se dibuja
+const unring=()=>document.querySelectorAll('.foc').forEach(x=>x.classList.remove('foc'));
+function focusEl(e){
+  if(!e)return;
+  unring();e.classList.add('foc');e._foc&&e._foc();
+  e.focus({preventScroll:true});
+  if(!e.closest('header'))try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){e.scrollIntoView()}
+  for(const k of ['g','c','p','in'])if(e.dataset[k]!==undefined)lastFocus[k]=e.dataset[k];
+  lastFocus.id=e.id;lastFocus.wasIn=e.dataset.in!==undefined;
+}
+function firstTarget(){
+  const o=overlay(),ok=q=>{const e=$(q);return shown(e)?e:null};
+  if(o)return ok('#go')||ok('#nx')||ok('#again')||ok('[data-h]');
+  if(screen==='salta')return null;
+  if(screen==='musica'&&lastFocus.wasIn)return ok(`[data-in="${lastFocus.in}"]`);
+  if(screen==='cuentos'&&cuSel!==null)return (/^cu(Prev|Next)$/.test(lastFocus.id)&&ok('#'+lastFocus.id))||ok('#cuPlay')||ok('#cuMas');
+  return (screen==='home'&&ok(`[data-g="${lastFocus.g}"]`))||(screen==='cuentos'&&ok(`[data-c="${lastFocus.c}"]`))||(screen==='rompe'&&ok(`[data-p="${lastFocus.p}"]`))
+    ||ok('.tile')||ok('[data-c]')||ok('[data-p]')||ok('#tray .pc')||ok('.key.next')||ok('.key')||ok('.it')||ok('.opt');
+}
+function ensureFocus(){
+  if(!tvOn()||targets().includes(document.activeElement))return;
+  const e=firstTarget();
+  if(e){focusEl(e);autoFocusAt=overlay()?performance.now():0}
+  else{unring();if(document.activeElement!==document.body)document.activeElement.blur()}
+}
+new MutationObserver(ensureFocus).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+function move(d){
+  const cur=document.activeElement,a=cur.getBoundingClientRect(),vert=d==='up'||d==='down',sg=d==='down'||d==='right'?1:-1;
+  // [inicio,fin] en el eje del movimiento (siempre hacia adelante) y en el eje cruzado
+  const ax=r=>{const m=vert?[r.top,r.bottom]:[r.left,r.right];return sg>0?m:[-m[1],-m[0]]}, cr=r=>vert?[r.left,r.right]:[r.top,r.bottom];
+  const A=ax(a),C=cr(a);
+  let c=targets().filter(e=>e!==cur).map(e=>{
+    const r=e.getBoundingClientRect(),m=ax(r),x=cr(r);
+    return {e,m,gap:Math.max(0,x[0]-C[1],C[0]-x[1]),off:Math.abs((x[0]+x[1]-C[0]-C[1])/2),size:Math.min(m[1]-m[0],A[1]-A[0])};
+  }).filter(o=>o.m[0]>=A[1]-o.size*.4);
+  if(!vert)c=c.filter(o=>o.gap===0);
+  if(!c.length)return;
+  const near=c.reduce((p,o)=>o.m[0]<p.m[0]?o:p);
+  if(vert)c=c.filter(o=>o.m[0]<near.m[1]-4).sort((p,q)=>p.gap-q.gap||p.off-q.off);
+  else c.sort((p,q)=>(p.m[0]+p.off)-(q.m[0]+q.off));
+  focusEl(c[0].e);
+}
+addEventListener('keydown',e=>{
+  const c=e.keyCode,dir={37:'left',38:'up',39:'right',40:'down'}[c],cur=document.activeElement;
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const eat=()=>{e.preventDefault();e.stopPropagation()};
+  // Volver: Samsung 10009, LG 461, teclado Escape o Retroceso
+  if(c===10009||c===461||c===27||c===8){
+    if(screen==='home')return;
+    eat();if(e.repeat)return;
+    if(pzCancel&&pzCancel())return;
+    if(pushed)try{history.back();return}catch(x){}
+    goBack();return;
+  }
+  if(screen==='musica'&&c>=49&&c<=56){eat();const k=app.querySelectorAll('.key')[c-49];if(k&&!e.repeat)k._ok();return}
+  if(!dir&&c!==13)return;
+  document.body.classList.add('tv','rc');
+  const inMenu=targets().includes(cur);
+  if(screen==='salta'&&!overlay()){
+    if(!inMenu){ // jugando: las flechas y OK son del personaje; abajo abre las opciones
+      if(dir==='down'){eat();focusEl($('#hb'))}
+      return;
+    }
+    if(dir==='down'&&cur.closest('.bar')){eat();cur.blur();unring();return}
+  }
+  eat();
+  if(!inMenu){ensureFocus();return}
+  if(dir)return move(dir);
+  if(e.repeat||performance.now()-autoFocusAt<700)return;
+  focusEl(cur);
+  cur._ok?cur._ok():cur.click();
+  if(screen==='salta'&&!overlay()&&document.activeElement!==document.body){document.activeElement.blur();unring()}
+  ensureFocus();
+},true);
+// si alguien usa el dedo o el mouse, se oculta el anillo
+addEventListener('pointerdown',()=>document.body.classList.remove('tv','rc'),true);
+
 /* ---------- arranque ---------- */
-$('#back').onclick=()=>go('home');
+$('#back').onclick=()=>{
+  if(pushed){pushed=false;ignorePop=true;setTimeout(()=>{ignorePop=false},600);try{history.back()}catch(e){}}
+  go('home');
+};
 $('#full').onclick=()=>{
   try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
 };
@@ -1351,8 +1522,10 @@ $('#go').onclick=()=>{
   say('¡Hola! ¿A qué jugamos?');
 };
 const start=d=>go(d&&d.s&&(d.s==='home'||VIEWS[d.s])?d.s:'home');
-window.claude?.hot?.snapshot?.(()=>({s:screen}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const hot=window.claude&&window.claude.hot; // sin "?." para que abra en televisores antiguos
+if(hot&&hot.snapshot)hot.snapshot(()=>({s:screen}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+if(tvOn())ensureFocus();
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
