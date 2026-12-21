@@ -534,7 +534,7 @@ function animalNote(kind,f){
   }catch(e){console.warn('sonido de animal',e)}
 }
 /* grabaciones reales (Wikimedia Commons, ver créditos en Música y en CREDITOS.md) */
-const SAMPLES={gato:'snd/gato.wav',perro:'snd/perro.wav',pato:'snd/pato.wav',vaca:'snd/vaca.wav',oveja:'snd/oveja.wav'}; // el pollito usa la voz sintetizada
+const SAMPLES={gato:'snd/gato.wav',perro:'snd/perro.wav',pato:'snd/pato.wav',vaca:'snd/vaca.wav',oveja:'snd/oveja.wav',pollito:'snd/pollito.wav'};
 const sampleBuf={},sampleLoading={};
 function loadSample(k){
   if(!SAMPLES[k]||sampleBuf[k]||sampleLoading[k])return sampleLoading[k];
@@ -624,7 +624,7 @@ function musica(){
       <button class="chip beat${beat.on?' on':''}" id="beat" aria-label="Ritmo tecno">🥁</button></div>
     <div class="piano">${KEYS.map(([n,f,c],i)=>`<button class="key" data-i="${i}" style="background:${c};height:${100-i*6}%">${inst==='piano'?'':`<span class="ke">${iEmo}</span>`}${n}</button>`).join('')}</div>
     <p class="note">${song?'Toca la tecla que salta para tocar la canción.':'Toca las teclas para hacer música. Arriba elige el piano, un animal o un sonido tecno, y prende el ritmo con el tambor.'}</p>
-    <p class="note credits">Sonidos de animales de Wikimedia Commons, recortados y afinados para esta app: gato de freemaster2 (CC0); perro de Amada44, pato de Jonathon Jongsma, vaca y oveja de Secretlondon (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>).</p>`;
+    <p class="note credits">Sonidos de animales de Wikimedia Commons, recortados y afinados para esta app: gato de freemaster2 y pollito de Md. Tahmid Hossain (CC0); perro de Amada44, pato de Jonathon Jongsma, vaca y oveja de Secretlondon (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>).</p>`;
   bindLevels('musica',musica);
   app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{
     st.lv.inst=b.dataset.in;save();musica();
