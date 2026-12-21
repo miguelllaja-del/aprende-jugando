@@ -39,6 +39,8 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .tile .n{font-size:clamp(26px,3.4vw,36px);font-weight:700}
 .tile::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.16)}
 .note{margin:22px 4px 0;font-size:15px;opacity:.75;max-width:70ch}
+.note.credits{font-size:13px;margin-top:8px;opacity:.6}
+.note.credits a{color:inherit}
 /* juegos */
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 14px}
 .chip{padding:10px 18px;border-radius:30px;background:var(--card);font-size:18px;font-weight:700;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
@@ -347,11 +349,12 @@ function go(s){
   document.body.style.setProperty('--k',s==='home'?'var(--c1)':GAMES[s].k);
   (s==='home'?home:VIEWS[s])();
 }
-function win(text,after){
+// delay: milisegundos de espera antes de hablar (para dejar sonar al animal)
+function win(text,after,delay=0){
   lock=true;const my=tok;let done=false;
   st.stars++;save();showStars();
   const sEl=$('#stars');sEl.classList.remove('pop');void sEl.offsetWidth;sEl.classList.add('pop');
-  chime();confetti();
+  setTimeout(chime,delay);confetti();
   // en todos los juegos: la voz y un cartel dicen ¡Felicitaciones!
   text='¡Felicitaciones! '+text.replace(/^¡(Muy bien|Sí)!\s*/,'');
   const fel=$('#felx');fel.hidden=false;fel.classList.remove('show');void fel.offsetWidth;fel.classList.add('show');
@@ -362,8 +365,8 @@ function win(text,after){
     setTimeout(()=>{$('#party').hidden=true},4500);
   }
   const next=()=>{if(!done&&my===tok){done=true;lock=false;$('#party').hidden=true;after()}};
-  setTimeout(()=>say(text,()=>setTimeout(next,600)),350);
-  setTimeout(next,7000);
+  setTimeout(()=>say(text,()=>setTimeout(next,600)),350+delay);
+  setTimeout(next,7000+delay);
 }
 function levelBar(game,opts,extra=''){
   return `<div class="bar">${opts.map(([v,l])=>`<button class="chip${String(st.lv[game])===String(v)?' on':''}" data-lv="${v}">${l}</button>`).join('')}<span class="spacer"></span>${extra}</div>`;
@@ -523,6 +526,27 @@ function animalNote(kind,f){
     }
   }catch(e){console.warn('sonido de animal',e)}
 }
+/* grabaciones reales (Wikimedia Commons, ver créditos en Música y en CREDITOS.md) */
+const SAMPLES={gato:'snd/gato.wav',perro:'snd/perro.wav',pato:'snd/pato.wav',vaca:'snd/vaca.wav',oveja:'snd/oveja.wav'}; // el pollito usa la voz sintetizada
+const sampleBuf={},sampleLoading={};
+function loadSample(k){
+  if(!SAMPLES[k]||sampleBuf[k]||sampleLoading[k])return sampleLoading[k];
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  return sampleLoading[k]=fetch(SAMPLES[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+    .then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{sampleBuf[k]=buf}).catch(()=>{});
+}
+// toca la grabación del animal; rate>1 más agudo, <1 más grave. Si no cargó, usa la voz sintetizada.
+function playAnimal(k,rate=1,f=392){
+  const buf=sampleBuf[k];
+  if(!buf){loadSample(k);return animalNote(k,f)}
+  try{
+    if(ac.state==='suspended')ac.resume();
+    const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,len=Math.min(buf.duration/rate,1.4);
+    s.buffer=buf;s.playbackRate.value=rate;g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+len-.12);g.gain.linearRampToValueAtTime(.0001,t+len);
+    s.connect(g).connect(ac.destination);s.start(t);s.stop(t+len+.02);
+  }catch(e){animalNote(k,f)}
+}
+const SEMI=[0,2,4,5,7,9,11,12];
 const INSTR=[['piano','🎹','el piano'],['gato','🐱','un gato'],['perro','🐶','un perro'],['pato','🦆','un pato'],['vaca','🐮','una vaca'],['pollito','🐥','un pollito'],['oveja','🐑','una oveja']];
 
 /* ---------- música ---------- */
@@ -534,7 +558,8 @@ function musica(){
     song?'<button class="chip" id="listen">▶ Escuchar</button>':'')+
    `<div class="bar inst">${INSTR.map(([id,e,n])=>`<button class="chip${id===inst?' on':''}" data-in="${id}" aria-label="${n}">${e}</button>`).join('')}</div>
     <div class="piano">${KEYS.map(([n,f,c],i)=>`<button class="key" data-i="${i}" style="background:${c};height:${100-i*6}%">${inst==='piano'?'':`<span class="ke">${iEmo}</span>`}${n}</button>`).join('')}</div>
-    <p class="note">${song?'Toca la tecla que salta para tocar la canción.':'Toca las teclas para hacer música. Arriba elige el piano o un animal.'}</p>`;
+    <p class="note">${song?'Toca la tecla que salta para tocar la canción.':'Toca las teclas para hacer música. Arriba elige el piano o un animal.'}</p>
+    <p class="note credits">Sonidos de animales de Wikimedia Commons, recortados y afinados para esta app: gato de freemaster2 (CC0); perro de Amada44, pato de Jonathon Jongsma, vaca y oveja de Secretlondon (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>).</p>`;
   bindLevels('musica',musica);
   app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{
     st.lv.inst=b.dataset.in;save();musica();
@@ -544,7 +569,8 @@ function musica(){
     });
   });
   const keys=[...app.querySelectorAll('.key')];
-  function sound(i){const s=st.lv.inst||'piano';s==='piano'?tone(KEYS[i][1],.9):animalNote(s,KEYS[i][1])}
+  function sound(i){const s=st.lv.inst||'piano';s==='piano'?tone(KEYS[i][1],.9):playAnimal(s,2**((SEMI[i]-5)/12),KEYS[i][1])}
+  INSTR.forEach(([k])=>loadSample(k));
   const mark=()=>{keys.forEach(k=>k.classList.remove('next'));if(song&&idx<song.length)keys[song[idx]].classList.add('next')};
   const hit=i=>{sound(i);const k=keys[i];k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),160)};
   keys.forEach(k=>k.onpointerdown=e=>{
@@ -629,7 +655,7 @@ function formas(){
 /* ---------- elegir dibujos: animales y casa ---------- */
 const lastQ={};
 const ese=x=>x.a==='la'?'Esa es la':x.a==='las'?'Esas son las':'Ese es el';
-function quiz(game,data,lvOpts,nOf,qOf,okOf){
+function quiz(game,data,lvOpts,nOf,qOf,okOf,sndOf=()=>null){
   const mode=st.lv[game];
   let t;do{t=pick(data)}while(t===lastQ[game]);lastQ[game]=t;
   const opts=shuffle([t,...shuffle(data.filter(x=>x!==t)).slice(0,nOf(mode)-1)]);
@@ -638,14 +664,20 @@ function quiz(game,data,lvOpts,nOf,qOf,okOf){
    `<div class="stage"><div class="pic" id="pic">❓</div><div class="ask" id="ask">${q}</div></div>
     <div class="opts">${opts.map((x,i)=>`<button class="opt" data-i="${i}" aria-label="${x.n}">${x.e}</button>`).join('')}</div>`;
   bindLevels(game,VIEWS[game]);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  // si el animal tiene grabación real: suena después de la pregunta "¿Quién hace…?" y al acertar
+  const snd=sndOf(t);
+  if(snd)loadSample(snd);
+  const ask=()=>say(q,()=>{if(snd&&mode==='sonido'&&!lock)setTimeout(()=>playAnimal(snd),250)});
+  $('#rep').onclick=ask;
+  ask();
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;const x=opts[+b.dataset.i];
     if(x===t){
       b.classList.add('ok');$('#pic').textContent=t.e;
       $('#ask').innerHTML=`<span class="word">${t.n.toUpperCase()}</span>`;
-      win(okOf(t,mode),VIEWS[game]);
+      try{speechSynthesis.cancel()}catch(e){}
+      if(snd)playAnimal(snd);
+      win(okOf(t,mode),VIEWS[game],snd?1100:0);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
       say(`${ese(x)} ${x.n}. ${q}`);
@@ -655,7 +687,8 @@ function quiz(game,data,lvOpts,nOf,qOf,okOf){
 const animales=()=>quiz('animales',ANIMALS,[['sonido','¿Quién hace…?'],['nombre','¿Dónde está?']],
   m=>m==='sonido'?3:4,
   (t,m)=>m==='sonido'?`¿Quién hace ${t.s}?`:`¿Dónde está ${t.a} ${t.n}?`,
-  t=>`¡Muy bien! ${cap(t.a)} ${t.n} hace ${t.s}.`);
+  t=>`¡Muy bien! ${cap(t.a)} ${t.n} hace ${t.s}.`,
+  t=>SAMPLES[t.n]?t.n:null);
 const casa=()=>quiz('casa',HOUSE,[['nombre','¿Dónde está?'],['uso','¿Para qué sirve?']],
   m=>m==='uso'?3:4,
   (t,m)=>m==='uso'?t.u:`¿Dónde ${t.a==='las'?'están':'está'} ${t.a} ${t.n}?`,

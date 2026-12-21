@@ -5,7 +5,8 @@ const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './ico
   ...['inicio', 'fiesta', 'cara1', 'cara2', 'tile-salta', 'tile-animales', 'tile-casa',
       'rz-juntos', 'rz-pajarito', 'rz-ardilla', 'rz-casita', 'rz-abrazo',
       'rz-casa-jugando', 'rz-torre', 'rz-torre-cae', 'rz-bosque', 'rz-conejo', 'rz-idea',
-      'rz-trayendo', 'rz-fiesta', 'rz-baile', 'rz-baile-final', 'rz-atardecer'].map(n => `./img/${n}.jpg`)];
+      'rz-trayendo', 'rz-fiesta', 'rz-baile', 'rz-baile-final', 'rz-atardecer'].map(n => `./img/${n}.jpg`),
+  ...['gato', 'perro', 'pato', 'vaca', 'oveja'].map(n => `./snd/${n}.wav`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
