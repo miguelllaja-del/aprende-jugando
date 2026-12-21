@@ -71,6 +71,13 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .key .ke{font-size:clamp(28px,4.5vw,52px);line-height:1}
 .bar.inst{margin-top:-4px}
 .bar.inst .chip{font-size:30px;min-width:64px;min-height:58px;padding:4px 12px}
+.bar.inst .sep{width:2px;height:40px;background:rgba(0,0,0,.15);margin:0 6px}
+.bar.inst .tl{font-size:18px;font-weight:700;color:#7a2cff}
+.bar.inst .chip.tec{background:#1a1033;color:#fff}
+.bar.inst .chip.tec.on{background:#7a2cff;box-shadow:0 0 0 3px #39ff88,0 4px 0 rgba(0,0,0,.2)}
+.bar.inst .chip.beat{background:#1a1033}
+.bar.inst .chip.beat.on{background:#39ff88;animation:pulse .46s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
 /* bienvenida y efectos */
 #start{position:fixed;inset:0;background:url(img/inicio.jpg) center/cover,#8fd3ff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;z-index:20;text-align:center;padding:4vh 20px 6vh}
 #start h2{font-size:clamp(40px,8vw,80px);line-height:1.05;margin:0;color:#fff;text-shadow:0 5px 0 rgba(0,0,0,.35),0 0 28px rgba(0,0,0,.45)}
@@ -547,30 +554,98 @@ function playAnimal(k,rate=1,f=392){
   }catch(e){animalNote(k,f)}
 }
 const SEMI=[0,2,4,5,7,9,11,12];
+
+/* ---------- tecno de los 90: sonidos sintetizados y ritmo de fondo ---------- */
+function getNoise(){
+  if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  return noiseBuf;
+}
+function technoNote(kind,f){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,out=ac.createGain();out.gain.value=.55;out.connect(ac.destination);
+    const o=(type,fr,det=0)=>{const x=ac.createOscillator();x.type=type;x.frequency.setValueAtTime(fr,t);x.detune.value=det;return x};
+    const lp=(fr,q)=>{const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.setValueAtTime(fr,t);b.Q.value=q;return b};
+    const g=ac.createGain();g.connect(out);
+    if(kind==='acido'){ // bajo ácido: filtro con mucha resonancia que se cierra rápido
+      const s=o('sawtooth',f/2),b=lp(3200,18);
+      b.frequency.exponentialRampToValueAtTime(260,t+.28);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.8,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
+      s.connect(b).connect(g);s.start(t);s.stop(t+.4);
+    }else if(kind==='rave'){ // golpe de acorde rave: nota, quinta y octava juntas
+      const b=lp(3000,4);b.frequency.exponentialRampToValueAtTime(900,t+.3);b.connect(g);
+      for(const m of [1,1.5,2]){const s=o('square',f*m,-6),s2=o('sawtooth',f*m,7);s.connect(b);s2.connect(b);s.start(t);s2.start(t);s.stop(t+.45);s2.stop(t+.45)}
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+    }else if(kind==='hoover'){ // hoover: sierras desafinadas que suben de tono
+      const b=lp(2600,2);b.connect(g);
+      for(const det of [-28,-10,0,12,30]){const s=o('sawtooth',f*.66,det);s.frequency.exponentialRampToValueAtTime(f,t+.18);s.connect(b);s.start(t);s.stop(t+.75)}
+      const sub=o('sine',f/2);sub.connect(g);sub.start(t);sub.stop(t+.75);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.04);g.gain.setValueAtTime(.22,t+.45);g.gain.exponentialRampToValueAtTime(.0001,t+.72);
+    }else if(kind==='laser'){ // láser: baja de muy agudo a la nota
+      const s=o('square',f*8);s.frequency.exponentialRampToValueAtTime(f,t+.22);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+      s.connect(lp(5000,1)).connect(g);s.start(t);s.stop(t+.32);
+    }
+  }catch(e){console.warn('sonido tecno',e)}
+}
+const TECHNO=[['acido','😃','el bajo ácido'],['rave','⚡','el acorde rave'],['hoover','🌀','el hoover'],['laser','✨','el láser']];
+// ritmo de fondo a 130 pulsos por minuto: bombo en cada tiempo, platillo a contratiempo y aplauso en 2 y 4
+const beat={on:false,timer:0,next:0,step:0};
+function drum(step,t){
+  const kick=()=>{const x=ac.createOscillator(),g=ac.createGain();x.frequency.setValueAtTime(150,t);x.frequency.exponentialRampToValueAtTime(45,t+.14);
+    g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);x.connect(g).connect(ac.destination);x.start(t);x.stop(t+.32)};
+  const noise=(type,fr,vol,dur)=>{const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();n.buffer=getNoise();b.type=type;b.frequency.value=fr;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(b).connect(g).connect(ac.destination);n.start(t);n.stop(t+dur+.02)};
+  if(step%4===0)kick();
+  if(step%4===2)noise('highpass',7000,.22,.12);else noise('highpass',9000,.06,.03);
+  if(step===4||step===12)noise('bandpass',1500,.5,.16);
+}
+function startBeat(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
+  if(beat.on)return;
+  beat.on=true;beat.step=0;beat.next=ac.currentTime+.06;
+  const spb=60/130/4;
+  beat.timer=setInterval(()=>{while(beat.next<ac.currentTime+.12){drum(beat.step,beat.next);beat.next+=spb;beat.step=(beat.step+1)%16}},25);
+}
+function stopBeat(){beat.on=false;clearInterval(beat.timer)}
 const INSTR=[['piano','🎹','el piano'],['gato','🐱','un gato'],['perro','🐶','un perro'],['pato','🦆','un pato'],['vaca','🐮','una vaca'],['pollito','🐥','un pollito'],['oveja','🐑','una oveja']];
 
 /* ---------- música ---------- */
 function musica(){
   const mode=st.lv.musica, song=SONGS[mode], inst=st.lv.inst||'piano';
-  const iEmo=INSTR.find(x=>x[0]===inst)[1];
+  const ALLI=[...INSTR,...TECHNO], iEmo=(ALLI.find(x=>x[0]===inst)||INSTR[0])[1];
   let idx=0,demo=0;
   app.innerHTML=levelBar('musica',[['libre','Libre'],['estrellita','Estrellita'],['corderito','El corderito'],['escalera','La escalera']],
     song?'<button class="chip" id="listen">▶ Escuchar</button>':'')+
-   `<div class="bar inst">${INSTR.map(([id,e,n])=>`<button class="chip${id===inst?' on':''}" data-in="${id}" aria-label="${n}">${e}</button>`).join('')}</div>
+   `<div class="bar inst">${INSTR.map(([id,e,n])=>`<button class="chip${id===inst?' on':''}" data-in="${id}" aria-label="${n}">${e}</button>`).join('')}
+      <span class="sep"></span><span class="tl">Tecno</span>
+      ${TECHNO.map(([id,e,n])=>`<button class="chip tec${id===inst?' on':''}" data-in="${id}" aria-label="${n}">${e}</button>`).join('')}
+      <button class="chip beat${beat.on?' on':''}" id="beat" aria-label="Ritmo tecno">🥁</button></div>
     <div class="piano">${KEYS.map(([n,f,c],i)=>`<button class="key" data-i="${i}" style="background:${c};height:${100-i*6}%">${inst==='piano'?'':`<span class="ke">${iEmo}</span>`}${n}</button>`).join('')}</div>
-    <p class="note">${song?'Toca la tecla que salta para tocar la canción.':'Toca las teclas para hacer música. Arriba elige el piano o un animal.'}</p>
+    <p class="note">${song?'Toca la tecla que salta para tocar la canción.':'Toca las teclas para hacer música. Arriba elige el piano, un animal o un sonido tecno, y prende el ritmo con el tambor.'}</p>
     <p class="note credits">Sonidos de animales de Wikimedia Commons, recortados y afinados para esta app: gato de freemaster2 (CC0); perro de Amada44, pato de Jonathon Jongsma, vaca y oveja de Secretlondon (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>).</p>`;
   bindLevels('musica',musica);
   app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{
     st.lv.inst=b.dataset.in;save();musica();
-    const x=INSTR.find(y=>y[0]===st.lv.inst);
-    say(x[0]==='piano'?'¡Ahora suena el piano!':`¡Ahora las teclas suenan como ${x[2]}!`,()=>{
+    const x=ALLI.find(y=>y[0]===st.lv.inst), tec=TECHNO.includes(x);
+    say(x[0]==='piano'?'¡Ahora suena el piano!':tec?`¡Tecno! Ahora suena ${x[2]}.`:`¡Ahora las teclas suenan como ${x[2]}!`,()=>{
       if(screen==='musica')[0,2,4].forEach((k,j)=>setTimeout(()=>sound(k),j*380));
     });
   });
   const keys=[...app.querySelectorAll('.key')];
-  function sound(i){const s=st.lv.inst||'piano';s==='piano'?tone(KEYS[i][1],.9):playAnimal(s,2**((SEMI[i]-5)/12),KEYS[i][1])}
+  function sound(i){
+    const s=st.lv.inst||'piano',f=KEYS[i][1];
+    if(s==='piano')tone(f,.9);
+    else if(TECHNO.some(x=>x[0]===s))technoNote(s,f);
+    else playAnimal(s,2**((SEMI[i]-5)/12),f);
+  }
   INSTR.forEach(([k])=>loadSample(k));
+  $('#beat').onclick=()=>{
+    if(beat.on){stopBeat();$('#beat').classList.remove('on')}
+    else{startBeat();$('#beat').classList.add('on');say('¡Ritmo tecno! Toca las teclas encima del ritmo.')}
+  };
+  cleanup=stopBeat;
   const mark=()=>{keys.forEach(k=>k.classList.remove('next'));if(song&&idx<song.length)keys[song[idx]].classList.add('next')};
   const hit=i=>{sound(i);const k=keys[i];k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),160)};
   keys.forEach(k=>k.onpointerdown=e=>{
