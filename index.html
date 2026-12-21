@@ -594,13 +594,21 @@ function salta(){
   if(li<4)decs.forEach(c=>list.splice(1+rnd(list.length),0,{c}));
   else list=shuffle([...list,...decs.map(c=>({c}))]);
   const plats=[];
+  // tipos de lugar: g suelo, f flotando, p sobre plataforma, h en lo alto (dos plataformas como escalera)
+  const kinds=li===0?['g','g','p']:li<3?['g','f','p','p']:li<5?['g','f','p','p','h']:['f','p','h','h'];
   const items=list.map((o,k)=>{
-    const x=440+k*270, ty=li===0?'g':pick(li<3?['g','g','f']:['g','f','p','p']);
+    const x=440+k*270, ty=pick(kinds);
     let y=G-46;
     if(ty==='f')y=G-178;
     if(ty==='p'){plats.push({x:x-105,y:G-130,w:210});y=G-178}
+    if(ty==='h'){plats.push({x:x-175,y:G-120,w:130},{x:x-70,y:G-245,w:140});y=G-291}
+    // escalón extra entre un objeto y el siguiente
+    if(k<list.length-1&&Math.random()<(li===0?.5:.85))plats.push({x:x+80+rnd(40),y:G-(li<3?150:150+rnd(2)*80),w:110});
     return {...o,x,y,got:false,cool:0,ph:Math.random()*6};
   });
+  // plataformas al inicio para practicar saltos
+  plats.push({x:230,y:G-120,w:120});
+  if(li>0)plats.push({x:330,y:G-230,w:100});
   const W=440+list.length*270+160;
 
   app.innerHTML=`<div class="bar">
