@@ -5,7 +5,7 @@ const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replace
 const cut=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i);if(i<0||j<0)throw new Error('no encuentro '+a);return h.slice(i,j)};
 const code='const rnd=()=>0,pick=a=>a[0],shuffle=a=>a;class Image{};\n'+cut('/* ---------- datos','/* ---------- estado guardado')+cut('const EMOJI_FONT','function sceneURL')+cut('const PUZ=[','const pzSrc')
  +cut('const INSTR=','/* ---------- música')+cut('const TECHNO=','// ritmo de fondo')+cut('const CUENTOS=[','const SCBG=')+cut('const frases=','// fin frases')
- +'return {LET,WORDS,COLS,SHAPES,SCOL,LEVELS,ANIMALS,HOUSE,GAMES,PUZ,INSTR,TECHNO,CUENTOS,RACES,pasosDe,frases}';
+ +'return {LET,WORDS,COLS,SHAPES,SCOL,LEVELS,ANIMALS,HOUSE,GAMES,PUZ,INSTR,TECHNO,CUENTOS,RACES,pasosDe,LLUVIA,introLluvia,malP,frases}';
 const D=new Function(code)();
 const S=new Set(),cap=s=>s[0].toUpperCase()+s.slice(1);
 const add=(...t)=>t.forEach(x=>D.frases(x).forEach(f=>S.add(f)));
@@ -30,6 +30,7 @@ add('Cuenta hacia atrás.','Atrapa los números en orden.','Atrapa las vocales e
 D.LEVELS.forEach((l,i)=>{add(`Pasaste el nivel ${i+1}.`);if(l.w)add(`Forma la palabra ${l.w}.`,`Formaste la palabra ${l.w}.`)});
 add('¡A correr!','No, esa no es la respuesta.','No, ese no es.','No, esa no es.','¡Llegaste a la meta!','¡Ganaste todas las carreras!');
 D.RACES.forEach(l=>{if(l.intro)add(l.intro);if(l.w)add(`Forma la palabra ${l.w}.`,`Formaste la palabra ${l.w}.`);D.pasosDe(l).forEach(p=>add(p.q,p.q2,p.bien))});
+D.LLUVIA.forEach((l,i)=>{add(D.introLluvia(l),`Pasaste el nivel ${i+1}.`);if(l.w)add(`Formaste la palabra ${l.w}.`)});D.WORDS.forEach(w=>add(D.malP(w.w)));
 add('Y colorín colorado, este cuento se ha acabado.');
 for(const c of D.CUENTOS){
   add(`${c.t}.`,`Escuchaste el cuento ${c.t}.`);

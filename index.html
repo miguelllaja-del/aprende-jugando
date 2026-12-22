@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Aprende jugando</title>
-<meta name="claude:search" content="Juego educativo para niños pequeños con doce actividades: letras, lectura de sílabas y palabras, contar números, colores, formas, animales y sus sonidos, objetos de la casa, rompecabezas ilustrados, un juego de plataformas donde se salta para atrapar letras y números en orden pasando niveles, carreras de autos donde se atrapan letras, números y sumas, y un piano de colores con canciones. Habla en voz alta en castellano, usa botones grandes y premia cada acierto con estrellas y confeti. Similar a apps infantiles de aprendizaje preescolar, sin anuncios.">
+<meta name="claude:search" content="Juego educativo para niños pequeños con trece actividades: letras, lectura de sílabas y palabras, contar números, colores, formas, animales y sus sonidos, objetos de la casa, rompecabezas ilustrados, un juego de plataformas donde se salta para atrapar letras y números en orden pasando niveles, carreras de autos donde se atrapan letras, números y sumas, una lluvia de letras y palabras que se atrapan con una barra, y un piano de colores con canciones. Habla en voz alta en castellano, usa botones grandes y premia cada acierto con estrellas y confeti. Similar a apps infantiles de aprendizaje preescolar, sin anuncios.">
 <meta name="theme-color" content="#ffd43b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -267,6 +267,21 @@ function pasosDe(l){
   if(l.sum)return l.sum.map(([a,b])=>{const q=`¿Cuánto es ${a} más ${b}?`;return {c:String(a+b),q,q2:q,bien:`${a} más ${b} es ${a+b}.`,mal,v:`${a}+${b}`,cartel:`${a} + ${b} = ?`,cuenta:'🍎'.repeat(a)+' + '+'🍎'.repeat(b)}});
   return (l.seq||l.w.toUpperCase().split('')).map(c=>({c,q:`Busca ${nom(c)}.`,q2:`Ahora busca ${nom(c)}.`,bien:num(c)?`${c}.`:`${LET[c][0]}.`,mal}));
 }
+// lluvia: libre = todo lo que se atrapa vale (n veces); busca = solo lo que se pide; w = formar la palabra letra por letra
+// s = segundos que tarda en caer, d = cuántas gotas que confunden
+const LLUVIA=[
+  {libre:VOC,n:8,s:6.5},{libre:[...VOC,'M','P','S','L','T'],n:8,s:6},{busca:VOC,s:6.5,d:1},{libre:ALL,n:10,s:5.5},
+  {pal:2,n:6,s:7},{busca:['M','P','S','L','T','N'],s:6,d:2},{pal:2,n:8,s:6.5},{pal:2,busca:1,s:7.5,d:1},
+  {w:'sol',e:'☀️',s:6,d:1},{pal:3,n:8,s:6.5},{w:'gato',e:'🐱',s:6,d:2},{pal:3,busca:1,s:7,d:2},{w:'tomate',e:'🍅',s:5.5,d:2}];
+const palabrasDe=l=>WORDS.filter(w=>l.pal>2||w.s.length<3);
+const leeP=w=>`${w.s.join(', ')}. ${w.w}.`, malP=w=>`No, esa no es. Ahí dice ${w}.`;
+function pasosLluvia(l){
+  if(l.w)return pasosDe(l);
+  if(!l.pal)return pasosDe({seq:shuffle(l.busca).slice(0,5)});
+  return shuffle(palabrasDe(l)).slice(0,5).map(w=>{const q=`¿Dónde dice ${w.w}?`;return {c:w.w,q,q2:q,bien:leeP(w),mal:malP,v:w.e}});
+}
+const introLluvia=l=>l.w?`Forma la palabra ${l.w}.`:l.busca?(l.pal?'¡Llueven palabras!':'¡Llueven letras!'):l.pal?'¡Llueven palabras! Atrapa las palabras que caen.':'¡Llueven letras! Atrapa las letras que caen.';
+const lluviaSvg='<svg viewBox="0 0 160 104" width="1.6em" height="1.04em" aria-hidden="true"><g fill="#fff"><circle cx="50" cy="32" r="20"/><circle cx="80" cy="24" r="24"/><circle cx="110" cy="34" r="18"/><rect x="32" y="30" width="96" height="22" rx="11"/></g><g font-size="34" font-weight="700" text-anchor="middle" font-family="Fredoka,sans-serif"><text x="46" y="84" fill="#ffd43b">A</text><text x="82" y="80" fill="#ff9d9d">B</text><text x="116" y="85" fill="#b8ffb0">C</text></g><rect x="42" y="92" width="76" height="11" rx="5.5" fill="#ff8f1f"/></svg>';
 const heroSvg='<svg viewBox="0 0 150 100" width="1.6em" height="1.05em" aria-hidden="true"><rect x="92" y="4" width="40" height="40" rx="9" fill="#fff"/><text x="112" y="34" font-size="30" font-weight="700" text-anchor="middle" fill="#ec4f97" font-family="Fredoka,sans-serif">A</text><ellipse cx="52" cy="62" rx="38" ry="34" fill="#ff8f1f" stroke="#fff" stroke-width="5"/><circle cx="62" cy="52" r="9" fill="#fff"/><circle cx="65" cy="53" r="4.5" fill="#2b2140"/><circle cx="40" cy="52" r="9" fill="#fff"/><circle cx="43" cy="53" r="4.5" fill="#2b2140"/><path d="M42 72q10 8 20 0" stroke="#2b2140" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
 const ANIMALS=[['vaca','la','🐄','muuu'],['perro','el','🐶','guau guau'],['gato','el','🐱','miau'],['pato','el','🦆','cuac cuac'],
 ['oveja','la','🐑','beee'],['gallo','el','🐓','quiquiriquí'],['león','el','🦁','grrrr'],['cerdo','el','🐷','oinc oinc'],['caballo','el','🐴','iiiiih'],
@@ -284,6 +299,7 @@ const autoSvg='<svg viewBox="-90 -108 180 114" width="1.65em" height="1.05em" ar
 const GAMES={
   salta:{t:'Saltarín',g:heroSvg,k:'#ec4f97',w:1,img:'img/tile-salta.jpg'},
   autos:{t:'Autos',g:autoSvg,k:'#3b3f58'},
+  lluvia:{t:'Lluvia de letras',g:lluviaSvg,k:'#2b7fc4'},
   letras:{t:'Letras',g:'Aa',k:'var(--c1)'},
   palabras:{t:'Leer',g:'Pa',k:'var(--c2)'},
   cuentos:{t:'Cuentos',g:'',k:'#7b3fc4',w:1,img:'img/rz-abrazo.jpg'},
@@ -296,7 +312,7 @@ const GAMES={
   musica:{t:'Música',g:'♪',k:'var(--c4)'}};
 
 /* ---------- estado guardado ---------- */
-let st={stars:0,lv:{letras:'vocales',palabras:'silabas',numeros:5,musica:'libre',colores:'basicos',formas:'basicas',salta:0,saltaMax:0,autos:0,autosMax:0,hero:0,animales:'sonido',casa:'nombre',rompe:4,inst:'piano'}};
+let st={stars:0,lv:{letras:'vocales',palabras:'silabas',numeros:5,musica:'libre',colores:'basicos',formas:'basicas',salta:0,saltaMax:0,autos:0,autosMax:0,lluvia:0,lluviaMax:0,hero:0,animales:'sonido',casa:'nombre',rompe:4,inst:'piano'}};
 /* ---------- escenas dibujadas para el rompecabezas ---------- */
 const EMOJI_FONT='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 const SCENES={
@@ -1595,6 +1611,195 @@ function autos(){
   function loop(now){const dt=Math.min(50,now-last);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
   raf=requestAnimationFrame(loop);
 }
+/* ---------- lluvia de letras ----------
+   Caen letras o palabras y una barra las atrapa. La barra sigue al dedo o al cursor; con 4 y 6 (o flechas) va de columna en columna. */
+const GOTAS=['#ef3b3b','#2f6ff0','#2a9d4b','#8a4cf6','#e8590c','#d6337c','#0c8599'];
+const gotaCol=c=>GOTAS[[...c].reduce((a,x)=>a+x.charCodeAt(0),0)%GOTAS.length];
+const gotaImg=(c,brillo)=>dibujo('g'+c+(brillo?'*':''),240,280,x=>{ // gota con la letra
+  const forma=m=>{const R=100-m,X=R*Math.cos(.86),Y=166-R*Math.sin(.86);x.beginPath();x.moveTo(120,6+m);x.quadraticCurveTo(138,52,120+X,Y);x.arc(120,166,R,-.86,Math.PI+.86);x.quadraticCurveTo(102,52,120,6+m);x.closePath()};
+  forma(0);x.fillStyle=brillo?'#ffd000':'#fff';x.fill();
+  forma(brillo?18:11);x.fillStyle=gotaCol(c);x.fill();
+  x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(62,128,9,20,.6,0,7);x.fill();
+  x.fillStyle='#fff';x.font='700 136px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(c,120,174)});
+const palImg=(w,brillo)=>dibujo('p'+w+(brillo?'*':''),440,170,x=>{ // cartel con la palabra
+  x.fillStyle=brillo?'#ffd000':'#fff';x.beginPath();x.roundRect(2,2,436,166,60);x.fill();
+  x.fillStyle=gotaCol(w);const m=brillo?17:10;x.beginPath();x.roundRect(m,m,440-2*m,170-2*m,50);x.fill();
+  x.fillStyle='#fff';x.font='700 104px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(w.toUpperCase(),220,88,380)});
+function lluvia(){
+  stopGame();
+  const max=st.lv.lluviaMax||0,li=Math.min(st.lv.lluvia||0,max),lv=LLUVIA[li],libre=!lv.w&&!lv.busca,pal=!!lv.pal;
+  const pasos=libre?null:pasosLluvia(lv),total=libre?lv.n:pasos.length,COL=pal?3:5,emo={};
+  WORDS.forEach(w=>{emo[w.w]=w});
+  const pide=()=>libre?introLluvia(lv):paso<total?pasos[paso].q:'';
+  app.innerHTML=`<div class="bar">
+    <button class="round sm" id="lp" aria-label="Nivel anterior" ${li===0?'disabled':''}>‹</button>
+    <span class="chip on">Nivel ${li+1}</span>
+    <button class="round sm" id="ln" aria-label="Nivel siguiente" ${li>=max?'disabled':''}>›</button>
+    <div class="seq" id="seq">${Array.from({length:total},(_,i)=>`<span>${libre?'':pasos[i].v||pasos[i].c}</span>`).join('')}${lv.e?`<span class="emo">${lv.e}</span>`:''}</div>
+    <span class="spacer"></span>${speakerBtn}</div>
+   <div class="gw" id="gw"><canvas id="cv"></canvas>
+    <div class="tvhint"><b>4</b> ◀ &nbsp; <b>6</b> ▶ &nbsp; <b>5</b> repetir<span> &nbsp; <b>8</b> opciones</span></div>
+    <div class="done" id="done" hidden><div class="stage"><div class="fel">¡Felicitaciones!</div><div class="pic" id="dpic"></div><div class="ask" id="dtx"></div>
+      <div class="row"><button class="chip" id="again">↻ Otra vez</button><button class="chip on" id="nx">Siguiente nivel ▶</button></div></div></div>
+   </div>`;
+  const gw=$('#gw'),cv=$('#cv'),ctx=cv.getContext('2d'),seqEls=[...$('#seq').children];
+  let cw=1,ch=1,dpr=1,esc=1,vw=640,vh=610;
+  const resize=()=>{dpr=Math.min(1.5,window.devicePixelRatio||1);cw=gw.clientWidth||1;ch=gw.clientHeight||1;cv.width=cw*dpr;cv.height=ch*dpr;esc=Math.min(ch/610,cw/640);vw=cw/esc;vh=ch/esc};
+  // ocupa justo lo que queda de pantalla, para que la barra siempre se vea
+  const alto=()=>{gw.style.height=Math.max(300,innerHeight-gw.getBoundingClientRect().top-window.pageYOffset-26)+'px'};
+  addEventListener('resize',alto);window.scrollTo(0,0);alto();
+  const ro=new ResizeObserver(resize);ro.observe(gw);resize();
+  const colX=c=>(c+.5)/COL*vw, barY=()=>vh-168, ancho=()=>Math.min(vw/COL*.94,pal?310:210), PW=()=>Math.min(vw/COL*.96,270);
+
+  let paso=0,falla=0,gotas=[],cola=[],bolsa=[],bx=.5,tx=.5,sale=libre?3000:4200,visto=null,mala=null,parts=[],arco=0,brinca=0,fin=false,ultCol=-1,raf=0,t=0,last=performance.now();
+  const charcos=Array.from({length:36},()=>({x:Math.random(),y:Math.random(),v:.55+Math.random()*.4}));
+  const saca=()=>{if(!bolsa.length)bolsa=shuffle(pal?palabrasDe(lv).map(w=>w.w):lv.libre);return bolsa.pop()};
+  const suelta=(c,ok,col)=>gotas.push({c,ok,col,y:-90,f:Math.random()*6});
+  // tanda: lo que se pide y otras que confunden, en columnas distintas y una después de otra
+  function tanda(){
+    const p=pasos[paso],todas=pal?palabrasDe(lv).filter(w=>w.e!==p.v).map(w=>w.w):lv.w?ALL:lv.busca;
+    const mal=shuffle(todas.filter(c=>c!==p.c)).slice(0,falla>2?0:lv.d),cs=shuffle(Array.from({length:COL},(_,i)=>i));
+    cola=shuffle([p.c,...mal]).map((c,i)=>({c,ok:c===p.c,col:cs[i],en:i*1500}));
+  }
+  const otraTanda=ms=>{gotas=[];cola=[];sale=ms};
+
+  const mover=d=>{if(fin)return;const c=Math.max(0,Math.min(COL-1,Math.round(tx*COL-.5)+d));tx=(c+.5)/COL};
+  let rep=0,ux=-1;
+  const kd=e=>{
+    const c=tecla(e),ya=performance.now();
+    if(c===37||c===39){e.preventDefault();if(e.repeat&&ya-rep<170)return;rep=ya;mover(c===37?-1:1)}
+    else if(c===13&&!e.repeat&&!fin){e.preventDefault();say(pide())}
+  };
+  addEventListener('keydown',kd);
+  // el dedo arrastra la barra; el cursor del televisor o el mouse la llevan sin hacer clic
+  const sigue=e=>{if(fin||(e.type==='pointermove'&&e.clientX===ux))return;ux=e.clientX;const b=cv.getBoundingClientRect();tx=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))};
+  cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}sigue(e)};
+  cv.onpointermove=sigue;
+  gw.oncontextmenu=e=>e.preventDefault();
+
+  const ir=i=>{st.lv.lluvia=i;save();lluvia()};
+  $('#lp').onclick=()=>ir(li-1);$('#ln').onclick=()=>ir(li+1);$('#again').onclick=()=>ir(li);$('#nx').onclick=()=>ir(li+1);
+  $('#rep').onclick=()=>{if(!fin)say(pide())};
+  say(introLluvia(lv)+(libre?'':' '+pide()));
+  let ft=0;
+  cleanup=()=>{cancelAnimationFrame(raf);clearTimeout(ft);ro.disconnect();removeEventListener('keydown',kd);removeEventListener('resize',alto)};
+
+  const chispas=(x,y,c)=>{for(let i=0;i<16;i++){const a=Math.random()*6.28,v=3+Math.random()*6;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:1,c:i%2?c:'#ffd43b'})}};
+  function atrapa(g){
+    const c=g.c,p=libre?null:pasos[paso];
+    if(!libre&&!g.ok){
+      falla++;oops();visto=null;mala={c,t:2800};
+      say(`${p.mal(c)} ${p.q}`);otraTanda(4600);return; // tiempo para escuchar la explicación
+    }
+    chispas(colX(g.col),barY(),gotaCol(c));brinca=400;falla=0;
+    tone(660,.15,'triangle',.22);tone(990,.25,'triangle',.22,.1);
+    const w=pal?emo[c]:null,dice=w?leeP(w):libre?`La ${LET[c][0]}, de ${LET[c][1]}.`:p.bien;
+    visto={c,e:w?w.e:LET[c][2],t:2300};mala=null;
+    const s=seqEls[paso];s.classList.add('got');s.textContent=w?w.e:c;
+    paso++;
+    if(paso===total){say(dice);otraTanda(1e9);return gana()}
+    if(libre)say(dice);
+    else{say(`${dice} ${pasos[paso].q2}`);otraTanda(pal?4200:2600)}
+  }
+  function gana(){
+    fin=true;st.stars++;
+    const ult=li+1>=LLUVIA.length;
+    if(!ult&&li+1>max)st.lv.lluviaMax=li+1;
+    save();showStars();$('#ln').disabled=ult;
+    const sEl=$('#stars');sEl.classList.remove('pop');void sEl.offsetWidth;sEl.classList.add('pop');
+    $('#dpic').innerHTML=lv.e||'<img src="img/fiesta.jpg" alt="Elon y Lio celebrando">';
+    $('#dtx').textContent=lv.w?lv.w.toUpperCase():ult?'¡Ganaste todos los niveles!':`Pasaste el nivel ${li+1}.`;
+    $('#nx').hidden=ult;
+    ft=setTimeout(()=>{
+      $('#done').hidden=false;chime();confetti();
+      say('¡Felicitaciones! '+(lv.w?`Formaste la palabra ${lv.w}.`:`Pasaste el nivel ${li+1}.`)+(ult?' ¡Ganaste todos los niveles! ¡Eres un campeón!':''));
+    },pal?3400:2600);
+  }
+
+  function update(dt){
+    const s=dt/1000;t+=dt;
+    bx+=(tx-bx)*Math.min(1,14*s);
+    arco+=(paso/total-arco)*Math.min(1,2*s);brinca=Math.max(0,brinca-dt);
+    if(visto&&(visto.t-=dt)<=0)visto=null;
+    if(mala&&(mala.t-=dt)<=0)mala=null;
+    if(!fin){
+      sale-=dt;
+      if(sale<=0){
+        if(libre){
+          let c=rnd(COL);if(c===ultCol)c=(c+1)%COL;ultCol=c;
+          suelta(saca(),true,c);sale=pal?3700:2900;
+        }else{tanda();sale=1e9}
+      }
+      for(const q of cola)q.en-=dt;
+      cola.filter(q=>q.en<=0).forEach(q=>suelta(q.c,q.ok,q.col));cola=cola.filter(q=>q.en>0);
+      const y0=barY()-(pal?40:58),v=(y0+90)/lv.s,half=ancho()/2+14,x=barX();
+      for(const g of gotas){
+        const antes=g.y;g.y+=v*s;
+        if(antes<y0+34&&g.y>=y0&&Math.abs(colX(g.col)-x)<half){g.y=1e9;atrapa(g);break}
+      }
+      const caidas=gotas.filter(g=>g.y>vh&&g.y<1e8);
+      if(caidas.length)tone(260,.08,'sine',.06);
+      gotas=gotas.filter(g=>g.y<=vh);
+      if(!libre&&!fin&&sale>1e8&&!cola.length&&!gotas.length){falla++;say(pasos[paso].q);sale=1500} // se cayó: vuelve a preguntar
+    }
+    const f=dt/16.67;for(const q of parts){q.x+=q.vx*f;q.y+=q.vy*f;q.vy+=.35*f;q.l-=.025*f}
+    parts=parts.filter(q=>q.l>0);
+    for(const q of charcos){q.y+=q.v*s;if(q.y>1){q.y=0;q.x=Math.random()}}
+  }
+  const barX=()=>{const m=ancho()/2+6;return Math.max(m,Math.min(vw-m,bx*vw))};
+  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
+  // ficha centrada en x,y; m = tamaño (1 = el de la lluvia)
+  const pieza=(c,x,y,m,b)=>{if(pal){const w=PW()*m,h=w*170/440;ctx.drawImage(palImg(c,b),x-w/2,y-h/2,w,h)}else{const w=Math.min(vw/COL*1.02,150)*m,h=w*280/240;ctx.drawImage(gotaImg(c,b),x-w/2,y-h/2,w,h)}};
+  function draw(){
+    ctx.setTransform(dpr*esc,0,0,dpr*esc,0,0);
+    const cx=vw/2,g=ctx.createLinearGradient(0,0,0,vh);g.addColorStop(0,'#6fb1e0');g.addColorStop(1,'#d9f0ff');
+    ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
+    // el arcoíris va apareciendo con cada acierto
+    ctx.globalAlpha=arco*.75;ctx.lineWidth=15;
+    ['#ef3b3b','#ff8a1f','#ffd000','#2fb556','#2f8ff0','#8a5cf6'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(cx,vh-60,vw*.44-i*14,vh*.62-i*14,0,Math.PI,0);ctx.stroke()});
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.beginPath();
+    for(const q of charcos){const x=q.x*vw,y=q.y*vh;ctx.moveTo(x,y);ctx.lineTo(x-2,y+17)}ctx.stroke();
+    ctx.fillStyle='#6cc551';ctx.fillRect(0,vh-60,vw,60);ctx.fillStyle='#5cb344';ctx.fillRect(0,vh-60,vw,7);
+    // letrero: lo que se acaba de atrapar, lo que estuvo mal o lo que se pide
+    if(visto){
+      const k=Math.min(1,(2300-visto.t)/160);ctx.globalAlpha=Math.min(1,visto.t/250);
+      const w=(pal?420:310)*k,y=205;ctx.fillStyle='rgba(255,255,255,.93)';rr(cx-w/2,y-82*k,w,164*k,34);ctx.fill();
+      pieza(visto.c,cx-(pal?74:66)*k,y,(pal?245/PW():.92)*k);
+      const m=126*k;ctx.drawImage(emojiImg(visto.e),cx+(pal?66:12)*k,y-m/2,m,m);ctx.globalAlpha=1;
+    }else if(mala){
+      const m=mala.t>2500?Math.sin(mala.t/18)*8:0,y=205,bx=cx+(pal?PW()*.55:66)+m,by=y+42;
+      ctx.globalAlpha=Math.min(1,mala.t/300);pieza(mala.c,cx+m,y,1);
+      ctx.fillStyle='#e01e1e';ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx,by,25,0,7);ctx.fill();ctx.stroke();
+      ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx-9,by-9);ctx.lineTo(bx+9,by+9);ctx.moveTo(bx+9,by-9);ctx.lineTo(bx-9,by+9);ctx.stroke();ctx.globalAlpha=1;
+    }
+    for(const q of gotas)pieza(q.c,colX(q.col)+Math.sin(t/420+q.f)*5,q.y,1,q.ok&&falla>1);
+    // nubes, por encima de las gotas que nacen
+    ctx.fillStyle='#fff';
+    for(let k=0,n=Math.ceil(vw/150)+1;k<n;k++){const x=k*150+Math.sin(t/1500+k)*10;ctx.beginPath();ctx.ellipse(x,6,98,40+(k%2)*13,0,0,7);ctx.fill()}
+    if(!libre&&!fin){
+      const p=pasos[paso];ctx.fillStyle='#fff';ctx.strokeStyle='#2b7fc4';ctx.lineWidth=5;rr(cx-88,8,176,92,26);ctx.fill();ctx.stroke();
+      if(p.v){ctx.drawImage(emojiImg(p.v),cx-42,12,84,84)}
+      else{ctx.fillStyle='#2b2140';ctx.font='700 76px Fredoka, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.c,cx,58)}
+    }
+    // Elon y Lio llevan la barra
+    const x=barX(),w=ancho(),y=barY()-Math.sin(brinca/400*Math.PI)*16;
+    HEROES.forEach((h,i)=>{
+      const hx=x+(i?1:-1)*w*.27,hy=y+58;
+      ctx.fillStyle=h.shirt;rr(hx-24,hy+22,48,32,14);ctx.fill();
+      ctx.strokeStyle=h.shirt;ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx-22,hy+34);ctx.lineTo(hx-42,y+12);ctx.moveTo(hx+22,hy+34);ctx.lineTo(hx+42,y+12);ctx.stroke();
+      ctx.save();ctx.beginPath();ctx.arc(hx,hy,34,0,7);ctx.fillStyle='#ffd9b8';ctx.fill();ctx.clip();
+      if(h.el.complete&&h.el.naturalWidth)ctx.drawImage(h.el,hx-34,hy-34,68,68);ctx.restore();
+      ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy,34,0,7);ctx.stroke();
+    });
+    ctx.fillStyle='#c9630a';rr(x-w/2,y,w,28,14);ctx.fill();ctx.fillStyle='#ff9a2e';rr(x-w/2,y-4,w,24,12);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.5)';rr(x-w/2+14,y,w-28,6,3);ctx.fill();
+    for(const q of parts){ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,7,0,7);ctx.fill()}
+    ctx.globalAlpha=1;
+  }
+  function loop(now){const dt=Math.min(50,now-last);last=now;update(dt);draw();raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);
+}
 /* ---------- cuentos ----------
    Cada página: [escena, texto]. Escena '@foto' usa img/foto.jpg; si no, 'fondo|cielo|personajes'
    con emojis separados por espacios (arriba chiquitos, abajo grandes). */
@@ -1817,12 +2022,12 @@ function cuFin(){
   cuSpeak(['Y colorín colorado, este cuento se ha acabado.'],null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
 }
 
-const VIEWS={autos,letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
+const VIEWS={autos,lluvia,letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
 
 /* ---------- control remoto del televisor ----------
    Flechas: moverse. OK: elegir. Volver: pantalla anterior. En Música, los números 1 a 8 tocan las teclas. */
 var pushed=false,ignorePop=false,lastFocus={},autoFocusAt=0;
-const deAccion=()=>screen==='salta'||screen==='autos'; // juegos donde las flechas mueven al personaje
+const deAccion=()=>screen==='salta'||screen==='autos'||screen==='lluvia'; // juegos donde las flechas mueven al personaje
 function tvOn(){return document.body.classList.contains('tv')}
 if(esTV)document.body.classList.add('tv');
 // el botón Volver del control retrocede en el historial: así vuelve al menú en vez de cerrar la página
@@ -1906,7 +2111,7 @@ addEventListener('keydown',e=>{
   const inMenu=targets().includes(cur);
   if(deAccion()&&!overlay()){
     if(!inMenu){ // jugando: las flechas y OK son del personaje; abajo abre las opciones
-      if(dir==='down'){eat();focusEl($('#hb'))}
+      if(dir==='down'){eat();focusEl($('#hb')||$('#rep'))}
       return;
     }
     if(dir==='down'&&cur.closest('.bar')){eat();cur.blur();unring();return}
