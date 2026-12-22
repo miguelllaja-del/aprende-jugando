@@ -18,3 +18,12 @@ Los archivos recortados derivados de grabaciones CC BY-SA 3.0 se comparten bajo 
 ## Imágenes
 
 Las ilustraciones de Elon y Lio son de la familia. Las escenas dibujadas del rompecabezas se generan en la app con emojis del sistema.
+
+## Voz grabada
+
+Las frases de `snd/voz` se generaron con [Piper](https://github.com/OHF-Voice/piper1-gpl) y la voz es_AR «daniela» (entrenada por larcanio con el conjunto de datos [OpenSLR 61](https://www.openslr.org/61/), CC BY-SA 4.0).
+
+Si se agrega o cambia un texto que el juego dice en voz alta, hay que volver a grabar (solo se graban las frases nuevas):
+
+    node herramientas/frases.mjs
+    python herramientas/voz.py <ruta a es_AR-daniela-high.onnx>

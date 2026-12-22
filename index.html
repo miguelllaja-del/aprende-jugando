@@ -178,8 +178,10 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .pc.sel{box-shadow:0 0 0 5px #fff,0 0 0 12px #ffb800;opacity:.6}
 .ghost{position:absolute;top:0;right:0;bottom:0;left:0;opacity:.8;pointer-events:none;background-repeat:no-repeat}
 .board.pick .slot{cursor:pointer}
-.tvhint{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#2b2140;font-size:20px;font-weight:700;padding:6px 20px;border-radius:24px;white-space:nowrap}
-.rc .tvhint{display:block}.rc .pad{display:none}
+.tvhint{pointer-events:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#2b2140;font-size:20px;font-weight:700;padding:6px 20px;border-radius:24px;white-space:nowrap}
+.tvhint b{display:inline-block;min-width:1.5em;border-radius:8px;background:#ec4f97;color:#fff;text-align:center}.tvhint span{display:none}.rc .tvhint span{display:inline}
+.dedo .tvhint,.rc .pad{display:none}
+@media(max-width:760px){.tvhint{display:none}}
 .done img{max-height:34vh}
 /* navegadores de televisores antiguos */
 @supports not (color:light-dark(#fff,#000)){:root{--bg:#ffe873;--ink:#2b2140;--card:#fff;--soft:#fff7c9}}
@@ -361,13 +363,64 @@ function pickVoice(){
   voice=vs.find(v=>/(419|US|MX|PE|CO|AR|CL)/i.test(v.lang))||vs[0]||null}catch(e){}
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t,cb){
+/* voz grabada: muchos televisores no saben hablar. Se usan los audios de snd/voz
+   (se graban con herramientas/frases.mjs y herramientas/voz.py; si se agrega texto nuevo, volver a correrlos) */
+const frases=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[]).map(x=>x.trim()).filter(Boolean);
+// fin frases
+const vozMapa=fetch('snd/voz/lista.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+const vozBuf=new Map();let vozTurno=0,vozSrc=null;
+const esTV=/\bTV\b|SmartTV|SMART-TV|Tizen|Web0S|BRAVIA|\bAFT|HbbTV|CrKey|NetCast|VIDAA/i.test(navigator.userAgent);
+const usaGrabada=()=>!voice||esTV||!!st.control;
+function hush(){
+  vozTurno++;
+  if(vozSrc){try{vozSrc.onended=null;vozSrc.stop()}catch(e){}vozSrc=null}
+  try{speechSynthesis.cancel()}catch(e){}
+}
+function cargaVoz(id){
+  if(!vozBuf.has(id)){
+    if(vozBuf.size>80)vozBuf.delete(vozBuf.keys().next().value);
+    const pr=fetch(`snd/voz/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no)));
+    pr.catch(()=>vozBuf.delete(id));vozBuf.set(id,pr);
+  }
+  return vozBuf.get(id);
+}
+// cada parte se busca entera; si no está grabada así, frase por frase
+const partesVoz=(m,partes)=>{let off=0;const l=[];for(const t of partes){if(m[t])l.push({t,id:m[t],off});else for(const f of frases(t)){if(m[f])l.push({t:f,id:m[f],off});else console.warn('sin audio grabado:',f)}off+=t.length+1}return l};
+function precargaVoz(t){if(ac&&usaGrabada())vozMapa.then(m=>partesVoz(m,[t]).forEach(x=>cargaVoz(x.id).catch(()=>{})))}
+// dice las partes una tras otra; onb avisa por qué palabra va (calculado por el largo). falla(): si no se pudo cargar
+async function decirGrabado(partes,cb,onb,falla){
+  hush();const my=vozTurno;let dicho=0;
   try{
-    speechSynthesis.cancel();
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const l=partesVoz(await vozMapa,partes);l.forEach(x=>cargaVoz(x.id).catch(()=>{}));
+    for(const x of l){
+      const buf=await cargaVoz(x.id);if(my!==vozTurno)return;
+      await new Promise(ok=>{
+        const s=vozSrc=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.onended=ok;s.start();
+        if(onb)for(const w of x.t.matchAll(/\S+/g))setTimeout(()=>{if(my===vozTurno)onb({name:'word',charIndex:x.off+w.index})},w.index/x.t.length*buf.duration*1000);
+      });
+      if(my!==vozTurno)return;dicho++;
+    }
+  }catch(e){console.warn('voz grabada',e)}
+  if(my!==vozTurno)return;
+  vozSrc=null;
+  if(!dicho&&falla)falla();else if(cb)setTimeout(cb,dicho?0:1500);
+}
+// si la voz del aparato dice estar pero no arranca, se usa la grabada
+function vigila(u,plan){let ok=false;const my=vozTurno;u.onstart=()=>{ok=true};setTimeout(()=>{if(!ok&&my===vozTurno){u.onend=u.onerror=u.onboundary=null;plan()}},2500)}
+// números del control como flechas (hay televisores donde las flechas solo mueven el cursor):
+// 4 izquierda, 6 derecha, 2 arriba, 8 abajo, 5 OK
+const digito=e=>/^[0-9]$/.test(e.key)?+e.key:e.keyCode>=48&&e.keyCode<=57?e.keyCode-48:e.keyCode>=96&&e.keyCode<=105?e.keyCode-96:-1;
+const tecla=e=>({2:38,4:37,5:13,6:39,8:40})[digito(e)]||e.keyCode;
+function say(t,cb){usaGrabada()?decirGrabado([t],cb,null,()=>decirAparato(t,cb)):decirAparato(t,cb)}
+function decirAparato(t,cb){
+  try{
+    hush();
     const u=new SpeechSynthesisUtterance(t);
     u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;
     u.rate=.85;u.pitch=1.15;
     if(cb){u.onend=cb;u.onerror=cb}
+    if(voice)vigila(u,()=>decirGrabado([t],cb));
     speechSynthesis.speak(u);
   }catch(e){if(cb)setTimeout(cb,1500)} // televisor sin voz: deja tiempo para mirar
 }
@@ -405,7 +458,7 @@ function go(s){
   if(s==='cuentos')cuSel=null;
   screen=s;tok++;lock=false;
   if(s!=='home')pushBack();
-  try{speechSynthesis.cancel()}catch(e){}
+  hush()
   $('#back').hidden=s==='home';
   $('#title').textContent=s==='home'?'Aprende jugando':GAMES[s].t;
   document.body.style.setProperty('--k',s==='home'?'var(--c1)':GAMES[s].k);
@@ -428,7 +481,7 @@ function win(text,after,delay=0){
   }
   const next=()=>{if(!done&&my===tok){done=true;lock=false;$('#party').hidden=true;after()}};
   setTimeout(()=>say(text,()=>setTimeout(next,600)),350+delay);
-  setTimeout(next,7000+delay);
+  setTimeout(next,(usaGrabada()?14000:7000)+delay);
 }
 function levelBar(game,opts,extra=''){
   return `<div class="bar">${opts.map(([v,l])=>`<button class="chip${String(st.lv[game])===String(v)?' on':''}" data-lv="${v}">${l}</button>`).join('')}<span class="spacer"></span>${extra}</div>`;
@@ -445,7 +498,7 @@ function home(){
   app.innerHTML=`<div class="tiles">${Object.entries(GAMES).map(([id,g])=>
     g.img?`<button class="tile ph${g.w?' wide':''}" data-g="${id}" style="background:url(${g.img}) center 22%/cover,${g.k}"><span></span><span class="n" style="background:${g.k}">${g.t}</span></button>`
     :`<button class="tile${g.w?' wide':''}" data-g="${id}" style="background:${g.k}"><span class="g">${g.g}</span><span class="n">${g.t}</span></button>`).join('')}</div>
-  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en este aparato. En el televisor se juega con el control remoto: flechas para moverse, OK para elegir y Volver para regresar.</p>`;
+  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en este aparato. En el televisor se juega con el control remoto: flechas para moverse, OK para elegir y Volver para regresar. Si las flechas solo mueven el cursor, usen los números: 4 y 6 a los lados, 2 arriba, 8 abajo y 5 para elegir o saltar.</p>`;
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{say(GAMES[b.dataset.g].t);go(b.dataset.g)});
 }
 
@@ -777,7 +830,7 @@ function formas(){
       win(`¡Muy bien! ${cap(s.a)} ${s.n}. ${s.f}`,formas);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
-      say(x===s?`Esa forma sí, pero mira el color. ${q}`:`Ese es ${x.a==='la'?'la':'el'} ${x.n}. ${q}`);
+      say(x===s?`Esa forma sí, pero mira el color. ${q}`:`${ese(x)} ${x.n}. ${q}`);
     }
   });
 }
@@ -805,7 +858,7 @@ function quiz(game,data,lvOpts,nOf,qOf,okOf,sndOf=()=>null){
     if(x===t){
       b.classList.add('ok');$('#pic').textContent=t.e;
       $('#ask').innerHTML=`<span class="word">${t.n.toUpperCase()}</span>`;
-      try{speechSynthesis.cancel()}catch(e){}
+      hush()
       if(snd)playAnimal(snd);
       win(okOf(t,mode),VIEWS[game],snd?1100:0);
     }else{
@@ -955,14 +1008,29 @@ function salta(){
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="pad l"><button class="ctl" id="bl" aria-label="Izquierda">◀</button><button class="ctl" id="br" aria-label="Derecha">▶</button></div>
     <div class="pad r"><button class="ctl big" id="bj" aria-label="Saltar">▲</button></div>
-    <div class="tvhint">◀ ▶ caminar &nbsp;·&nbsp; OK saltar &nbsp;·&nbsp; ▼ opciones</div>
+    <div class="tvhint"><b>4</b> ◀ &nbsp; <b>6</b> ▶ &nbsp; <b>5</b> saltar<span> &nbsp; <b>8</b> opciones</span></div>
     <div class="done" id="done" hidden><div class="stage"><div class="fel">¡Felicitaciones!</div><div class="pic" id="dpic"></div><div class="ask" id="dtx"></div>
       <div class="row"><button class="chip" id="again">↻ Otra vez</button><button class="chip on" id="nx">Siguiente nivel ▶</button></div></div></div>
-    <div class="done" id="pick" hidden><div class="stage"><div class="ask">¿Con quién juegas?</div>
+    <div class="done" id="pick" hidden><div class="stage"><div class="ask">¿Quién va adelante?</div>
       <div class="heroes">${HEROES.map((h,i)=>`<button data-h="${i+1}" aria-label="Personaje ${i+1}" style="background-image:url(${h.img})"></button>`).join('')}</div></div></div>
    </div>`;
   const gw=$('#gw'),cv=$('#cv'),ctx=cv.getContext('2d'),seqEls=[...$('#seq').children];
   const p={x:140,y:G,vx:0,vy:0,on:true,face:1,sq:0};
+  // el hermano que no se eligió va atrás: repite los pasos y saltos un momento después
+  const q={x:80,y:G,off:-60,on:true,face:1,sq:0,v:0},trail=[];
+  const buddy=()=>HEROES[HEROES.indexOf(hero)?0:1];
+  function follow(f){
+    const pl=p.on&&p.y<G?plats.find(l=>l.y===p.y&&p.x>l.x-12&&p.x<l.x+l.w+12):null;
+    trail.push({t,x:p.x,y:p.y,on:p.on,face:p.face,sq:p.sq,a:pl?pl.x+4:26,b:pl?pl.x+pl.w-4:W-26});
+    while(trail.length>1&&trail[1].t<=t-230)trail.shift();
+    const o=trail[0],fit=v=>Math.max(o.a,Math.min(o.b,v));
+    // detrás del que va adelante; si no cabe en la plataforma, al otro lado
+    let want=fit(o.x-o.face*60)-o.x;
+    if(Math.abs(want)<30){const other=fit(o.x+o.face*60)-o.x;if(Math.abs(other)>Math.abs(want))want=other}
+    q.off+=(want-q.off)*Math.min(1,.13*f);
+    const nx=o.x+q.off;q.v=(nx-q.x)/f;q.x=nx;q.y=o.y;q.on=o.on;q.sq=o.sq;
+    q.face=Math.abs(q.v)>1?Math.sign(q.v):o.face;
+  }
   const keys={l:false,r:false};
   let jumpBuf=0,next=0,idle=0,hint=false,done=false,parts=[],t=0,last=performance.now(),raf=0,cw=1,ch=1,dpr=1,camX=0;
 
@@ -971,31 +1039,38 @@ function salta(){
 
   // controles en pantalla
   const hold=(el,k)=>{
-    el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}keys[k]=true;el.classList.add('hit')};
+    el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}baja=performance.now();setDir(k,k==='l'?-1:1);el.classList.add('hit')};
     const up=()=>{keys[k]=false;el.classList.remove('hit')};
-    el.onpointerup=up;el.onpointercancel=up;el.onlostpointercapture=up;
+    el.onpointerup=e=>{up();if(e.pointerType==='mouse'||esTV)tramo(k==='l'?-1:1)};el.onpointercancel=up;el.onlostpointercapture=up;
   };
   hold($('#bl'),'l');hold($('#br'),'r');
   const bj=$('#bj');
-  bj.onpointerdown=e=>{e.preventDefault();jumpBuf=180;bj.classList.add('hit')};
+  bj.onpointerdown=e=>{e.preventDefault();saltar(e.pointerType==='mouse'||esTV);bj.classList.add('hit')};
   bj.onpointerup=bj.onpointercancel=bj.onpointerleave=()=>bj.classList.remove('hit');
   // con el control remoto no se puede apretar flecha y OK a la vez: el salto sigue hacia donde caminaba
   let lastDir=0,lastDirT=-1e9,air=0,goal=null;
   const setDir=(k,d)=>{keys.l=keys.r=false;keys[k]=true;lastDir=d;lastDirT=performance.now();air=0;goal=null};
+  const saltar=(sigue=true)=>{jumpBuf=180;if(sigue&&!keys.l&&!keys.r&&performance.now()-lastDirT<700)air=lastDir;goal=null};
   const kd=e=>{
-    const c=e.keyCode;
-    if(c===37)setDir('l',-1);else if(c===39)setDir('r',1);
+    const c=tecla(e);
+    if(c===37||c===39){if(!e.repeat)baja=performance.now();c===37?setDir('l',-1):setDir('r',1)}
     else if(c===38||c===32||c===13){
       e.preventDefault();if(e.repeat)return;
-      jumpBuf=180;goal=null;if(performance.now()-lastDirT<700)air=lastDir;
+      saltar();
     }
   };
-  const ku=e=>{const c=e.keyCode;if(c===37){keys.l=false;lastDirT=performance.now()}else if(c===39){keys.r=false;lastDirT=performance.now()}};
+  // toque corto (número del control o clic del cursor en ◀ ▶): camina un tramo, porque no siempre se puede mantener apretado
+  let baja=0;
+  const tramo=d=>{if(performance.now()-baja<250)goal={x:Math.max(34,Math.min(W-34,p.x+d*150)),y:1e4,t:2000,paso:true}};
+  const ku=e=>{
+    const c=tecla(e);if(c!==37&&c!==39)return;
+    keys[c===37?'l':'r']=false;lastDirT=performance.now();
+    if(digito(e)>=0)tramo(c===37?-1:1);
+  };
   const kb=()=>{keys.l=keys.r=false};
   addEventListener('blur',kb);
   // con puntero (control tipo mouse): el personaje va hacia donde se hace clic y salta si es arriba
   cv.onpointerdown=e=>{
-    if(e.pointerType!=='mouse')return;
     const b=cv.getBoundingClientRect(),k=ch/H;
     goal={x:(e.clientX-b.left)/k+camX,y:(e.clientY-b.top)/k,t:4000};
   };
@@ -1009,7 +1084,7 @@ function salta(){
   $('#nx').onclick=()=>gotoLevel(li+1);
   $('#rep').onclick=()=>say(next===0?intro:`Busca ${nameOf(seq[next])}.`);
   let hero=HEROES[(st.lv.hero||1)-1];
-  const showPick=()=>{done=true;$('#pick').hidden=false;say('¿Con quién juegas?')};
+  const showPick=()=>{done=true;$('#pick').hidden=false;say('¿Quién va adelante?')};
   app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{
     st.lv.hero=+b.dataset.h;save();hero=HEROES[st.lv.hero-1];
     $('#hb').style.backgroundImage=`url(${hero.img})`;
@@ -1048,7 +1123,7 @@ function salta(){
       if(goal){
         const gx=goal.x-p.x;goal.t-=dt;
         if(goal.y<p.y-110&&p.on&&Math.abs(gx)<110){jumpBuf=180;goal.y=1e4}
-        if(Math.abs(gx)<12||goal.t<0){if(p.on&&jumpBuf<=0)goal=null}else dir=Math.sign(gx);
+        if(Math.abs(gx)<12||goal.t<0){if(p.on&&jumpBuf<=0)goal=null}else{dir=Math.sign(gx);lastDir=dir;lastDirT=performance.now()}
       }
       p.vx+=(dir*5.4-p.vx)*Math.min(1,.28*f);
       if(dir)p.face=dir;
@@ -1065,6 +1140,7 @@ function salta(){
     for(const pl of plats)if(p.vy>=0&&py<=pl.y+1&&p.y>=pl.y&&p.x>pl.x-12&&p.x<pl.x+pl.w+12){if(!wasOn&&p.vy>6)p.sq=1;p.y=pl.y;p.vy=0;p.on=true}
     if(p.on&&jumpBuf<=0)air=0;
     p.sq*=Math.pow(.86,f);
+    follow(f);
 
     if(!done){
       idle+=dt;
@@ -1147,35 +1223,39 @@ function salta(){
     // chispas
     for(const q of parts){ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,6,0,7);ctx.fill()}
     ctx.globalAlpha=1;
-    // personaje
-    const moving=Math.abs(p.vx)>.6&&p.on, step=moving?Math.sin(t/70):0;
+    // personajes: primero el de atrás, encima el elegido
+    figura(q,buddy(),q.v,1.6);
+    figura(p,hero,p.vx,0);
+    ctx.restore();
+  }
+  function figura(p,h,v,ph){
+    const moving=Math.abs(v)>.6&&p.on, step=moving?Math.sin(t/70+ph):0;
     ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(p.x,(p.on?p.y:G)+2,26,6,0,0,7);ctx.fill();
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(1+p.sq*.2,1-p.sq*.2);
     const skin='#f1c39d', air=!p.on;
     // piernas y zapatillas
-    ctx.lineCap='round';ctx.lineWidth=13;ctx.strokeStyle=hero.pants;
+    ctx.lineCap='round';ctx.lineWidth=13;ctx.strokeStyle=h.pants;
     const lg=[[-8,step*6],[8,-step*6]];
     for(const [lx,o] of lg){ctx.beginPath();ctx.moveTo(lx,-34);ctx.lineTo(lx+o,air?-14:-9);ctx.stroke()}
-    ctx.fillStyle=hero.shoe;
+    ctx.fillStyle=h.shoe;
     for(const [lx,o] of lg){ctx.beginPath();ctx.ellipse(lx+o+3*p.face,air?-10:-5,10,6,0,0,7);ctx.fill()}
     // brazos
-    ctx.lineWidth=10;ctx.strokeStyle=hero.shirt;
+    ctx.lineWidth=10;ctx.strokeStyle=h.shirt;
     for(const sx of [-1,1]){
       const hx=air?sx*30:sx*24+step*sx*-4, hy=air?-96:-40;
       ctx.beginPath();ctx.moveTo(sx*16,-62);ctx.lineTo(hx,hy);ctx.stroke();
       ctx.fillStyle=skin;ctx.beginPath();ctx.arc(hx,hy,6,0,7);ctx.fill();
     }
     // camiseta
-    ctx.fillStyle=hero.shirt;rr(-21,-70,42,40,13);ctx.fill();
-    if(hero.stripe){ctx.fillStyle=hero.stripe;ctx.fillRect(-21,-54,42,8)}
+    ctx.fillStyle=h.shirt;rr(-21,-70,42,40,13);ctx.fill();
+    if(h.stripe){ctx.fillStyle=h.stripe;ctx.fillRect(-21,-54,42,8)}
     // cabeza con la cara de Elon o Lio
     const hy=-100;
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,hy,34,0,7);ctx.fill();
     ctx.save();ctx.beginPath();ctx.arc(0,hy,31,0,7);ctx.clip();
     if(p.face<0)ctx.scale(-1,1);
-    if(hero.el.complete&&hero.el.naturalWidth)ctx.drawImage(hero.el,-33,hy-33,66,66);
+    if(h.el.complete&&h.el.naturalWidth)ctx.drawImage(h.el,-33,hy-33,66,66);
     else{ctx.fillStyle=skin;ctx.fillRect(-33,hy-33,66,66)}
-    ctx.restore();
     ctx.restore();
     ctx.restore();
   }
@@ -1346,20 +1426,25 @@ function cuGal(){
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;cuPage=0;cuPlay=true;cuRead();scrollTo(0,0)});
 }
 let cuPlay=true;
-function cuSpeak(txt,onb,onend){
-  try{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(txt);
-    u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;u.rate=.82;u.pitch=1.1;
-    if(onb)u.onboundary=onb;
-    // cada página dura un mínimo, aunque la voz falle o termine de golpe
-    const t0=Date.now(),min=1800+txt.length*55;
-    let ended=false;const fin=()=>{if(!ended){ended=true;setTimeout(()=>onend&&onend(),Math.max(0,min-(Date.now()-t0)))}};
-    u.onend=fin;
-    speechSynthesis.speak(u);
-    // por si la voz no avisa que terminó: tiempo estimado según el largo del texto
-    setTimeout(fin,3000+txt.length*130);
-  }catch(e){setTimeout(()=>onend&&onend(),2500+txt.length*80)}
+function cuSpeak(partes,onb,onend){
+  const txt=partes.join(' ');
+  // cada página dura un mínimo, aunque la voz falle o termine de golpe
+  const t0=Date.now(),min=usaGrabada()?1000+txt.length*40:1800+txt.length*55;
+  let ended=false;const fin=()=>{if(!ended){ended=true;setTimeout(()=>onend&&onend(),Math.max(0,min-(Date.now()-t0)))}};
+  // por si la voz no avisa que terminó: tiempo estimado según el largo del texto
+  setTimeout(fin,(usaGrabada()?6000:3000)+txt.length*130);
+  const aparato=()=>{
+    try{
+      hush();
+      const u=new SpeechSynthesisUtterance(txt);
+      u.lang=voice?voice.lang:'es-US';if(voice)u.voice=voice;u.rate=.82;u.pitch=1.1;
+      if(onb)u.onboundary=onb;
+      u.onend=fin;
+      if(voice)vigila(u,()=>decirGrabado(partes,fin,onb));
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  usaGrabada()?decirGrabado(partes,fin,onb,aparato):aparato();
 }
 function cuRead(){
   const c=CUENTOS[cuSel],my=++cuTok;
@@ -1377,19 +1462,20 @@ function cuRead(){
   const ws=[...app.querySelectorAll('.w')];
   const mark=k=>ws.forEach((w,i)=>w.classList.toggle('hl',i===k));
   // cuenta la página, ilumina cada palabra mientras la dice y pasa sola a la siguiente
-  const tell=()=>cuSpeak(intro+txt,
+  const tell=()=>cuSpeak(intro?[intro.trim(),txt]:[txt],
     e=>{if(my!==cuTok||(e.name&&e.name!=='word'))return;let k=-1;starts.forEach((p,i)=>{if(p<=e.charIndex)k=i});mark(k)},
     ()=>{if(my!==cuTok)return;mark(-1);
       if(cuPlay&&screen==='cuentos')setTimeout(()=>{if(my===cuTok&&cuPlay&&screen==='cuentos'){tone(880,.15,'sine',.12);cuPage++;cuRead()}},1100)});
   ws.forEach(w=>w.onclick=()=>{cuTok++;cuPlay=false;$('#cuPlay').textContent='▶ Contar';mark(+w.dataset.w);say(w.textContent.replace(/[¡!¿?.,:;…—]/g,''),()=>mark(-1))});
   $('#cuPlay').onclick=()=>{
     cuPlay=!cuPlay;
-    if(cuPlay){cuRead()}else{cuTok++;try{speechSynthesis.cancel()}catch(e){};mark(-1);$('#cuPlay').textContent='▶ Contar'}
+    if(cuPlay){cuRead()}else{cuTok++;hush();mark(-1);$('#cuPlay').textContent='▶ Contar'}
   };
   $('#cuPrev').onclick=()=>{if(cuPage>0){cuPage--;cuRead()}};
   $('#cuNext').onclick=()=>{tone(660,.12,'sine',.2);cuPage++;cuRead()};
-  $('#cuOtros').onclick=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
+  $('#cuOtros').onclick=()=>{cuTok++;hush();cuSel=null;cuGal()};
   if(cuPlay)setTimeout(()=>{if(my===cuTok)tell()},300);
+  if(c.p[cuPage+1])precargaVoz(c.p[cuPage+1][1]);
 }
 function cuFin(){
   const c=CUENTOS[cuSel],my=++cuTok;
@@ -1398,10 +1484,10 @@ function cuFin(){
     ${scene(c.p[c.p.length-1][0],'big')}
     <p class="cu-txt fin">¡Fin!</p>
     <div class="cu-nav"><button class="chip" id="cuAgain">↺ Contar otra vez</button><button class="chip nx" id="cuMas">📚 Otro cuento</button></div>`;
-  const back=()=>{cuTok++;try{speechSynthesis.cancel()}catch(e){};cuSel=null;cuGal()};
+  const back=()=>{cuTok++;hush();cuSel=null;cuGal()};
   $('#cuAgain').onclick=()=>{cuPage=0;cuPlay=true;cuRead()};
   $('#cuOtros').onclick=back;$('#cuMas').onclick=back;
-  cuSpeak('Y colorín colorado, este cuento se ha acabado.',null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
+  cuSpeak(['Y colorín colorado, este cuento se ha acabado.'],null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
 }
 
 const VIEWS={letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
@@ -1410,12 +1496,12 @@ const VIEWS={letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,
    Flechas: moverse. OK: elegir. Volver: pantalla anterior. En Música, los números 1 a 8 tocan las teclas. */
 var pushed=false,ignorePop=false,lastFocus={},autoFocusAt=0;
 function tvOn(){return document.body.classList.contains('tv')}
-if(/\bTV\b|SmartTV|SMART-TV|Tizen|Web0S|BRAVIA|\bAFT|HbbTV|CrKey|NetCast|VIDAA/i.test(navigator.userAgent))document.body.classList.add('tv');
+if(esTV)document.body.classList.add('tv');
 // el botón Volver del control retrocede en el historial: así vuelve al menú en vez de cerrar la página
 function pushBack(){if(!pushed)try{history.pushState({juego:1},'');pushed=true}catch(e){}}
 function goBack(){
   if(pzCancel&&pzCancel())return true;
-  if(screen==='cuentos'&&cuSel!==null){cuTok++;try{speechSynthesis.cancel()}catch(e){}cuSel=null;cuGal();return true}
+  if(screen==='cuentos'&&cuSel!==null){cuTok++;hush();cuSel=null;cuGal();return true}
   if(screen==='rompe'&&pzSel){tok++;lock=false;stopGame();pzSel=null;rompeGal();return true}
   if(screen!=='home'){go('home');return false}
   return false;
@@ -1474,7 +1560,7 @@ function move(d){
   focusEl(c[0].e);
 }
 addEventListener('keydown',e=>{
-  const c=e.keyCode,dir={37:'left',38:'up',39:'right',40:'down'}[c],cur=document.activeElement;
+  const n=digito(e),c=screen==='musica'&&n>=1&&n<=8?48+n:tecla(e),dir={37:'left',38:'up',39:'right',40:'down'}[c],cur=document.activeElement;
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   const eat=()=>{e.preventDefault();e.stopPropagation()};
   // Volver: Samsung 10009, LG 461, teclado Escape o Retroceso
@@ -1487,7 +1573,8 @@ addEventListener('keydown',e=>{
   }
   if(screen==='musica'&&c>=49&&c<=56){eat();const k=app.querySelectorAll('.key')[c-49];if(k&&!e.repeat)k._ok();return}
   if(!dir&&c!==13)return;
-  document.body.classList.add('tv','rc');
+  document.body.classList.add('tv','rc');document.body.classList.remove('dedo');
+  if(!st.control){st.control=1;save()}
   const inMenu=targets().includes(cur);
   if(screen==='salta'&&!overlay()){
     if(!inMenu){ // jugando: las flechas y OK son del personaje; abajo abre las opciones
@@ -1506,7 +1593,7 @@ addEventListener('keydown',e=>{
   ensureFocus();
 },true);
 // si alguien usa el dedo o el mouse, se oculta el anillo
-addEventListener('pointerdown',()=>document.body.classList.remove('tv','rc'),true);
+addEventListener('pointerdown',e=>{document.body.classList.remove('tv','rc');document.body.classList.toggle('dedo',e.pointerType==='touch'&&!esTV)},true);
 
 /* ---------- arranque ---------- */
 $('#back').onclick=()=>{
