@@ -56,6 +56,8 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .opt{background:var(--card);border-radius:32px;min-height:clamp(110px,20vh,170px);font-size:clamp(52px,10vw,110px);font-weight:700;line-height:1;box-shadow:0 9px 0 var(--k);padding:10px}
 .opt.small{font-size:clamp(34px,6vw,64px)}
 .opt:active{transform:translateY(6px);box-shadow:0 3px 0 var(--k)}
+.luz{outline:9px solid #ffb800;outline-offset:3px;transform:scale(1.05);z-index:3}
+.sc span.luz{outline:0;transform:scale(1.3)}
 .opt.ok{background:var(--c3);color:#fff;box-shadow:0 9px 0 #1d7a38}
 .opt.no{animation:shake .5s;opacity:.45}
 .count{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vw,16px);max-width:900px}
@@ -311,6 +313,67 @@ const GAMES={
   rompe:{t:'Rompecabezas',g:'',k:'#2f9e44',w:1,img:'img/rz-casita.jpg'},
   musica:{t:'Música',g:'♪',k:'var(--c4)'}};
 
+/* ---------- tableta: frases para Lio ----------
+   Está aprendiendo a hablar: todo se dice con dos palabras o más y, si se puede, contando qué hace. */
+const HACE={pato:'El pato nada.',gato:'El gato toma leche.',rana:'La rana salta.',luna:'La luna brilla.',casa:'La casa es grande.',vaca:'La vaca come pasto.',mano:'La mano saluda.',pera:'La pera es rica.',
+piña:'La piña es dulce.',oso:'El oso come miel.',uva:'La uva es dulce.',mono:'El mono trepa.',foca:'La foca aplaude.',lobo:'El lobo aúlla.',tomate:'El tomate es rojo.',cama:'La cama es para dormir.',taza:'La taza está caliente.',
+bota:'La bota va en el pie.',dado:'El dado rueda.',nube:'La nube flota.',boca:'La boca come.',coco:'El coco es duro.',lupa:'La lupa es para mirar.',ratón:'El ratón come queso.',loro:'El loro habla.',toro:'El toro corre.',
+mapa:'El mapa muestra el camino.',pino:'El pino es alto.',rosa:'La rosa huele rico.',vela:'La vela alumbra.',sopa:'La sopa está caliente.',pelota:'La pelota rebota.',jirafa:'La jirafa come hojas.',caballo:'El caballo corre.',
+perro:'El perro mueve la cola.',leche:'La leche es blanca.',sapo:'El sapo salta.',mesa:'La mesa es para comer.',cara:'La cara sonríe.',peces:'Los peces nadan.',
+abeja:'La abeja hace miel.',elefante:'El elefante echa agua.',iguana:'La iguana toma sol.',uvas:'Las uvas son dulces.',manzana:'La manzana es roja.',sol:'El sol calienta.',barco:'El barco navega.',zapato:'El zapato va en el pie.',
+helado:'El helado está frío.',queso:'El queso es amarillo.',kiwi:'El kiwi es verde.',yoyó:'El yoyó sube y baja.',
+oveja:'La oveja da lana.',gallo:'El gallo canta.',león:'El león ruge.',cerdo:'El cerdo juega en el barro.',pollito:'El pollito come maíz.',búho:'El búho vuela de noche.',serpiente:'La serpiente se arrastra.',
+silla:'La silla es para sentarse.',cuchara:'La cuchara es para la sopa.','cepillo de dientes':'El cepillo limpia los dientes.',jabón:'El jabón hace espuma.',escoba:'La escoba barre el piso.',inodoro:'El inodoro es para hacer pipí.',
+ducha:'La ducha echa agua.',puerta:'La puerta se abre.',ventana:'La ventana deja ver afuera.',televisor:'El televisor muestra dibujos.',llave:'La llave abre la puerta.',plato:'El plato tiene comida.',sofá:'El sofá es para descansar.',
+reloj:'El reloj hace tictac.',paraguas:'El paraguas tapa la lluvia.',tijeras:'Las tijeras cortan papel.',sartén:'La sartén cocina huevos.'};
+// dibujos de los cuentos
+const EMO={'☁️':'La nube flota.','☀️':'El sol calienta.','🐦':'El pajarito vuela.','🌳':'El árbol es grande.','🥚':'El huevo es redondo.','✨':'Las luces brillan.','🐣':'El pollito nace.','🎵':'Suena la música.','🐢':'La tortuga camina lento.',
+'🐇':'El conejo corre rápido.','🚩':'La bandera se mueve.','💤':'Está durmiendo.','🏁':'Llegó a la meta.','🎉':'Es una fiesta.','🏆':'Ganó la copa.','🐷':'El cerdito juega.','🌾':'La paja es amarilla.','🪵':'La madera es dura.',
+'🧱':'Los ladrillos son fuertes.','🏠':'La casa es grande.','💨':'Sopla el viento.','🐺':'El lobo sopla.','❤️':'Un corazón de amor.','🌰':'La semilla es chiquita.','🌧️':'La lluvia cae.','💧':'El agua moja.','🌱':'La planta crece.',
+'🌿':'La planta es verde.','🐝':'La abeja hace miel.','🌻':'El girasol mira al sol.','🐛':'La oruga come hojas.','🍃':'Las hojas vuelan.','🌙':'La luna brilla.','🦋':'La mariposa vuela.','🌸':'La flor es rosada.','🐻':'El oso come miel.',
+'🍯':'La miel es dulce.','🌼':'La flor huele rico.','⭐':'La estrella brilla.','🦉':'El búho vuela de noche.','🐶':'El perro mueve la cola.','🐱':'El gato dice miau.','🛏️':'La cama es para dormir.','🧸':'El osito da abrazos.',
+'🌊':'El mar hace olas.','🐠':'El pez nada.','🐙':'El pulpo tiene muchos brazos.','🐳':'La ballena echa agua.','🌴':'La palmera es alta.','🌋':'El volcán echa humo.','🦕':'El dinosaurio come hojas.','🐒':'El mono trepa.',
+'🍌':'El plátano es amarillo.','🦜':'El loro habla.','🚀':'El cohete vuela.','👨‍🚀':'El astronauta viaja.','🪐':'El planeta gira.','🌍':'La Tierra gira.','🖼️':'El cuadro es lindo.','🧶':'La lana rueda.','🪑':'La silla es para sentarse.',
+'🧒':'El niño juega.','🐔':'La gallina pone huevos.','🦁':'El león ruge.','🐭':'El ratón come queso.','🕸️':'La red atrapa.','🌷':'La flor crece.','🌈':'El arcoíris tiene colores.','❄️':'La nieve está fría.','⛄':'El muñeco de nieve sonríe.',
+'🥕':'La zanahoria es naranja.','🧣':'La bufanda abriga.','🦴':'El hueso es del perro.','🕳️':'Un hoyo en la tierra.','❓':'¿Qué será?','🍎':'La manzana es roja.','🍊':'La naranja es dulce.','🐸':'El sapo salta.','🍇':'Las uvas son moradas.',
+'🚂':'El tren hace chu chu.','🐰':'El conejo salta.','🪨':'La piedra es dura.','🐞':'La mariquita vuela.','🏖️':'Vamos a la playa.','🏰':'Un castillo de arena.','🦀':'El cangrejo camina de lado.','🐚':'La concha es del mar.',
+'🐬':'El delfín salta.','🌅':'El sol se va a dormir.','🍦':'El helado está frío.'};
+const COSAS={'🍎':['una','manzana'],'⭐':['una','estrella'],'🐟':['un','pez','peces'],'🎈':['un','globo'],'🐞':['una','mariquita'],'🍓':['una','fresa'],'🚗':['un','auto'],'🌸':['una','flor','flores'],'🐥':['un','pollito'],'⚽':['una','pelota'],'🍌':['un','plátano'],'🐢':['una','tortuga']};
+const NUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+const cuenta=(n,e)=>{const [un,s,p]=COSAS[e];return n===1?`${un} ${s}`:`${NUM[n]} ${p||s+'s'}`};
+const INVITA={salta:'Elon y Lio saltan.',autos:'Los autos corren.',lluvia:'Llueven letras.',letras:'Vemos las letras.',palabras:'Vamos a leer.',cuentos:'Escuchamos un cuento.',numeros:'Vamos a contar.',colores:'Vemos los colores.',
+  formas:'Vemos las formas.',animales:'Los animales hablan.',casa:'Esta es mi casa.',rompe:'Armamos un rompecabezas.',musica:'Tocamos música.'};
+// rompecabezas: lo que se ve en cada imagen; se dice una frase por cada pieza que se coloca
+const VEO={
+  'inicio.jpg':['El conejo tiene una zanahoria.','El pajarito vuela.','El oso saluda.','La ardilla está contenta.','El búho mira.'],
+  'rz-juntos.jpg':['Los hermanos se abrazan.','Un bloque rojo, arriba.','Los ositos están en el estante.','El sol entra por la ventana.'],
+  'rz-casa-jugando.jpg':['Ponen un bloque verde.','El tren está en el piso.','Hay dos pelotas.','La torre crece.'],
+  'rz-torre.jpg':['La torre es alta.','El bloque verde va arriba.','El osito está sentado.','El tren es de madera.'],
+  'rz-torre-cae.jpg':['¡Pum! La torre se cae.','Los bloques vuelan.','Los niños se ríen.','Hay pelotas de colores.'],
+  'rz-pajarito.jpg':['El pajarito es azul.','La ventana está abierta.','Los niños miran al pajarito.','El osito está en el estante.'],
+  'rz-bosque.jpg':['El sol brilla.','Las mariposas vuelan.','Los hermanos van de la mano.','Hay muchas flores.'],
+  'rz-ardilla.jpg':['La ardilla come una nuez.','El búho guiña el ojo.','Los niños saludan.','El árbol es grande.'],
+  'rz-conejo.jpg':['El conejo es blanco.','Tiene orejas largas.','Los niños lo miran.','El pasto es verde.'],
+  'rz-idea.jpg':['Un bloque rojo.','Un bloque amarillo.','El conejo escucha.','Los niños se ríen.'],
+  'rz-trayendo.jpg':['El oso trae bloques.','La ardilla ayuda.','El búho mira.','El pajarito vuela.','Los niños construyen.'],
+  'rz-casita.jpg':['La casa es de colores.','El techo es amarillo.','El conejo saluda.','El búho está arriba.','El oso aplaude.'],
+  'rz-fiesta.jpg':['Los globos vuelan.','El oso baila.','El conejo tiene una zanahoria.','Las banderitas se mueven.','Los niños aplauden.'],
+  'fiesta.jpg':['Los hermanos saltan alto.','El oso salta.','La ardilla baila.','El pajarito vuela.','El conejo salta.'],
+  'rz-baile.jpg':['Todos bailan juntos.','El oso baila.','El conejo se ríe.','El búho abre las alas.','Hay muchos globos.'],
+  'rz-baile-final.jpg':['Los hermanos saludan.','El pajarito está contento.','El conejo es blanco.','El oso está contento.','El búho abre las alas.'],
+  'rz-atardecer.jpg':['El sol se va.','Los niños dicen chao.','El oso saluda.','El conejo saluda.','La casa es linda.'],
+  'rz-abrazo.jpg':['Todos están juntos.','El oso es grande.','El conejo tiene una zanahoria.','El pajarito es azul.','El búho está contento.'],
+  'gen-espacio':['El cohete vuela.','La luna brilla.','El planeta gira.','El extraterrestre saluda.','Las estrellas brillan.'],
+  'gen-mar':['La ballena echa agua.','El pez nada.','El pulpo tiene muchos brazos.','La tortuga nada.','El cangrejo camina de lado.'],
+  'gen-dinos':['El dinosaurio come hojas.','El dinosaurio ruge.','El volcán echa humo.','La palmera es alta.','Hay dos huevos.'],
+  'gen-granja':['La vaca come pasto.','El cerdo juega en el barro.','La gallina pone huevos.','La oveja da lana.','El tractor trabaja.'],
+  'gen-ciudad':['El camión de bomberos corre.','La patrulla pasa rápido.','La ambulancia ayuda.','El helicóptero vuela.','El semáforo tiene luces.'],
+  'gen-selva':['El león ruge.','El elefante echa agua.','La jirafa come hojas.','El mono trepa.','El loro habla.'],
+  'gen-arcoiris':['El unicornio corre.','El arcoíris tiene colores.','La mariposa vuela.','Los globos suben.','El sol calienta.'],
+  'gen-numeros':['Una manzana roja.','Dos plátanos amarillos.','Tres fresas ricas.'],
+  'gen-abc':['La abeja hace miel.','El barco navega.','La casa es grande.']};
+const nombra=c=>/\d/.test(c)?`El número ${c}.`:`La ${LET[c][0]}, de ${LET[c][1]}.`;
+
 /* ---------- estado guardado ---------- */
 let st={stars:0,lv:{letras:'vocales',palabras:'silabas',numeros:5,musica:'libre',colores:'basicos',formas:'basicas',salta:0,saltaMax:0,autos:0,autosMax:0,lluvia:0,lluviaMax:0,hero:0,animales:'sonido',casa:'nombre',rompe:4,inst:'piano'}};
 /* ---------- escenas dibujadas para el rompecabezas ---------- */
@@ -443,8 +506,59 @@ function vigila(u,plan){let ok=false;const my=vozTurno;u.onstart=()=>{ok=true};s
 // números del control como flechas (hay televisores donde las flechas solo mueven el cursor):
 // 4 izquierda, 6 derecha, 2 arriba, 8 abajo, 5 OK
 const digito=e=>/^[0-9]$/.test(e.key)?+e.key:e.keyCode>=48&&e.keyCode<=57?e.keyCode-48:e.keyCode>=96&&e.keyCode<=105?e.keyCode-96:-1;
-const tecla=e=>({2:38,4:37,5:13,6:39,8:40})[digito(e)]||e.keyCode;
-function say(t,cb){usaGrabada()?decirGrabado([t],cb,null,()=>decirAparato(t,cb)):decirAparato(t,cb)}
+// en la computadora también W A S D: W arriba, A izquierda, S abajo, D derecha
+const letraWasd=e=>e.ctrlKey||e.altKey||e.metaKey?0:({w:38,a:37,s:40,d:39})[(e.key||'').toLowerCase()]||0;
+const tecla=e=>({2:38,4:37,5:13,6:39,8:40})[digito(e)]||letraWasd(e)||e.keyCode;
+/* En la tableta la app habla más: nombra todo lo que se ve y lo que se toca.
+   Solo con la voz del aparato, porque estas frases no están grabadas. */
+const TABLETA=!esTV&&(navigator.maxTouchPoints>0||'ontouchstart' in window);
+const habla=()=>TABLETA&&!usaGrabada();
+// charla: turno de lo que se dice; si cambia, lo que venía en cadena se corta
+let charla=0,diciendo=0,hastaCuando=0,antes='',repetir=null,quieto=0,veces=0;
+function corta(){charla++;diciendo=0;document.querySelectorAll('.luz').forEach(e=>e.classList.remove('luz'))}
+const calla=()=>{corta();hush()};
+const hablando=()=>!!diciendo&&performance.now()<hastaCuando;
+// sin interrumpir: comenta lo que pasa en el juego solo si la voz está callada
+const comenta=t=>{if(habla()&&!lock&&!hablando())say(t)};
+// dice una lista [elemento, texto] iluminando cada cosa mientras la nombra
+function seguida(l,fin){
+  if(!l.length)return fin&&fin();
+  const [el,t]=l[0];
+  say(t,()=>{if(my===charla)setTimeout(()=>{if(my===charla){corta();seguida(l.slice(1),fin)}},150)});
+  const my=charla;if(el)el.classList.add('luz');
+}
+// pregunta, nombra cada opción y vuelve a preguntar
+function pregunta(q,textos,cb){
+  const f=()=>habla()?seguida([[null,q],...[...app.querySelectorAll('.opt')].map((b,i)=>[b,textos[i]])],()=>say(q,cb)):say(q,cb);
+  repetir=f;$('#rep').onclick=f;f();
+}
+// recorre lo que se ve en pantalla (menú y galerías)
+function paseo(q,sel,texto){
+  repetir=()=>say(q,()=>{if(my===charla)seguida([...app.querySelectorAll(sel)].filter(e=>{const b=e.getBoundingClientRect();return b.top>=0&&b.top+b.height*.7<innerHeight}).map(e=>[e,texto(e)]))});
+  let my;const f=repetir;repetir=()=>{f();my=charla};repetir();
+}
+// si Lio se queda mirando, la app vuelve a contarle lo que hay (hasta 3 veces)
+setInterval(()=>{
+  if(!repetir||!habla()||document.hidden||lock||hablando()||$('#start')){quieto=0;return}
+  if(++quieto>=12&&veces<3){quieto=0;veces++;repetir()}
+},1000);
+addEventListener('pointerdown',e=>{quieto=veces=0;if(TABLETA&&e.pointerType==='touch'&&st.control){st.control=0;save()}},true);
+// tocar el dibujo, la pregunta, las estrellas o el título también habla
+addEventListener('click',e=>{
+  if(!habla()||lock||$('#start'))return;
+  const t=e.target,di=t.closest('[data-di]');
+  if(t.closest('#stars'))return say(st.stars===1?'Tienes una estrella.':`Tienes ${st.stars} estrellas.`);
+  if(t.closest('#full'))return say('Pantalla completa.');
+  if(t.closest('button'))return;
+  if(di)return say(di.dataset.di);
+  if((t.closest('.stage')||t.closest('#title'))&&repetir&&!t.closest('.done'))repetir();
+});
+function say(t,cb0){
+  corta();t=antes+t;antes='';
+  const my=diciendo=charla;hastaCuando=performance.now()+3000+t.length*130;
+  const cb=()=>{if(diciendo===my)diciendo=0;if(cb0)cb0()};
+  usaGrabada()?decirGrabado([t],cb,null,()=>decirAparato(t,cb)):decirAparato(t,cb);
+}
 function decirAparato(t,cb){
   try{
     hush();
@@ -490,7 +604,7 @@ function go(s){
   if(s==='cuentos')cuSel=null;
   screen=s;tok++;lock=false;
   if(s!=='home')pushBack();
-  hush()
+  calla();repetir=null;
   $('#back').hidden=s==='home';
   $('#title').textContent=s==='home'?'Aprende jugando':GAMES[s].t;
   document.body.style.setProperty('--k',s==='home'?'var(--c1)':GAMES[s].k);
@@ -498,7 +612,7 @@ function go(s){
 }
 // delay: milisegundos de espera antes de hablar (para dejar sonar al animal)
 function win(text,after,delay=0){
-  lock=true;const my=tok;let done=false;
+  lock=true;corta();const my=tok;let done=false;
   st.stars++;save();showStars();
   const sEl=$('#stars');sEl.classList.remove('pop');void sEl.offsetWidth;sEl.classList.add('pop');
   setTimeout(chime,delay);confetti();
@@ -513,14 +627,16 @@ function win(text,after,delay=0){
   }
   const next=()=>{if(!done&&my===tok){done=true;lock=false;$('#party').hidden=true;after()}};
   setTimeout(()=>say(text,()=>setTimeout(next,600)),350+delay);
-  setTimeout(next,(usaGrabada()?14000:7000)+delay);
+  setTimeout(next,(usaGrabada()?14000:habla()?Math.max(7000,4000+text.length*130):7000)+delay);
 }
 function levelBar(game,opts,extra=''){
   return `<div class="bar">${opts.map(([v,l])=>`<button class="chip${String(st.lv[game])===String(v)?' on':''}" data-lv="${v}">${l}</button>`).join('')}<span class="spacer"></span>${extra}</div>`;
 }
 function bindLevels(game,cb){
   app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
-    const v=b.dataset.lv;st.lv[game]=isNaN(v)?v:+v;save();cb();
+    const v=b.dataset.lv;st.lv[game]=isNaN(v)?v:+v;save();
+    if(habla()&&!/\?/.test(b.textContent))antes=`Ahora, ${b.textContent.toLowerCase()}. `;
+    cb();
   });
 }
 const speakerBtn='<button class="round" id="rep" aria-label="Repetir">🔊</button>';
@@ -530,8 +646,9 @@ function home(){
   app.innerHTML=`<div class="tiles">${Object.entries(GAMES).map(([id,g])=>
     g.img?`<button class="tile ph${g.w?' wide':''}" data-g="${id}" style="background:url(${g.img}) center 22%/cover,${g.k}"><span></span><span class="n" style="background:${g.k}">${g.t}</span></button>`
     :`<button class="tile${g.w?' wide':''}" data-g="${id}" style="background:${g.k}"><span class="g">${g.g}</span><span class="n">${g.t}</span></button>`).join('')}</div>
-  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en este aparato. En el televisor se juega con el control remoto: flechas para moverse, OK para elegir y Volver para regresar. Si las flechas solo mueven el cursor, usen los números: 4 y 6 a los lados, 2 arriba, 8 abajo y 5 para elegir o saltar.</p>`;
-  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{say(GAMES[b.dataset.g].t);go(b.dataset.g)});
+  <p class="note">Para papás: activen pantalla completa con el botón de arriba a la derecha. Las estrellas se guardan en este aparato. En el televisor se juega con el control remoto: flechas para moverse, OK para elegir y Volver para regresar. Si las flechas solo mueven el cursor, usen los números: 4 y 6 a los lados, 2 arriba, 8 abajo y 5 para elegir o saltar. En la computadora se juega con las flechas o con las letras W A S D, y Enter para elegir.</p>`;
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(habla())antes=INVITA[b.dataset.g]+' ';else say(GAMES[b.dataset.g].t);go(b.dataset.g)});
+  if(habla()&&!$('#start'))paseo('¿A qué jugamos?','.tile',b=>INVITA[b.dataset.g]);
 }
 
 /* ---------- letras ---------- */
@@ -547,15 +664,14 @@ function letras(){
    `<div class="stage"><div class="pic" id="pic">❓</div><div class="ask">${q}</div></div>
     <div class="opts">${opts.map(x=>`<button class="opt" data-v="${x}">${x}</button>`).join('')}</div>`;
   bindLevels('letras',letras);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  pregunta(q,opts.map(x=>`La ${LET[x][0]}.`));
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;const v=b.dataset.v;
     if(v===t){
       b.classList.add('ok');
       $('#pic').textContent=emo;
       app.querySelector('.ask').innerHTML=`<span class="word"><span class="hl">${word[0].toUpperCase()}</span>${word.slice(1).toUpperCase()}</span>`;
-      win(`¡Muy bien! La ${name}, de ${word}.`,letras);
+      win(`¡Muy bien! La ${name}, de ${word}.${habla()?' '+HACE[word]:''}`,letras);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
       say(`Esa es la ${LET[v][0]}. ${q}`);
@@ -585,20 +701,19 @@ function palabras(){
     show='';
   }
   app.innerHTML=levelBar('palabras',[['silabas','Sílabas'],['palabras','Palabras']],speakerBtn)+
-   `<div class="stage"><div class="pic">${w.e}</div><div class="word" id="wd">${show}</div><div class="ask">${q}</div></div>
+   `<div class="stage"><div class="pic" data-di="${HACE[w.w]}">${w.e}</div><div class="word" id="wd">${show}</div><div class="ask">${q}</div></div>
     <div class="opts">${opts.map(x=>`<button class="opt ${mode==='palabras'?'small':''}" data-v="${x}">${x}</button>`).join('')}</div>`;
   bindLevels('palabras',palabras);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  pregunta(q,opts.map(x=>`Dice ${x.toLowerCase()}.`));
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;
     if(b.dataset.v===right){
       b.classList.add('ok');
       $('#wd').innerHTML=w.s.map((s,i)=>`<span class="${i===0&&mode==='silabas'?'hl':''}">${up(s)}</span>`).join('');
-      win(`¡Muy bien! ${w.s.join(', ')}. ${w.w}.`,palabras);
+      win(`¡Muy bien! ${w.s.join(', ')}. ${habla()?HACE[w.w]:w.w+'.'}`,palabras);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
-      say(`Casi. ${q}`);
+      say(`${habla()?`Ahí dice ${b.dataset.v.toLowerCase()}.`:'Casi.'} ${q}`);
     }
   });
 }
@@ -611,22 +726,21 @@ function numeros(){
   const th=pick(THINGS);
   const near=[...new Set([n-1,n+1,n-2,n+2].filter(x=>x>=1&&x<=max))];
   const opts=shuffle([n,...shuffle(near).slice(0,2)]);
-  const q='¿Cuántos hay? Tócalos para contar.';
+  const q=habla()?(COSAS[th][0]==='una'?`¿Cuántas ${cuenta(2,th).slice(4)} hay? Tócalas para contar.`:`¿Cuántos ${cuenta(2,th).slice(4)} hay? Tócalos para contar.`):'¿Cuántos hay? Tócalos para contar.';
   app.innerHTML=levelBar('numeros',[[5,'Del 1 al 5'],[10,'Del 1 al 10']],speakerBtn)+
    `<div class="stage"><div class="count">${Array.from({length:n},()=>`<button class="it">${th}</button>`).join('')}</div><div class="ask">¿Cuántos hay?</div></div>
     <div class="opts">${opts.map(x=>`<button class="opt" data-v="${x}">${x}</button>`).join('')}</div>`;
   bindLevels('numeros',numeros);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  pregunta(q,opts.map(x=>`El número ${x}.`));
   let c=0;
   app.querySelectorAll('.it').forEach(b=>b.onclick=()=>{
     if(lock||b.classList.contains('on'))return;
     c++;b.classList.add('on');b.insertAdjacentHTML('beforeend',`<i>${c}</i>`);
-    tone(392+c*40,.25,'sine',.2);say(String(c));
+    tone(392+c*40,.25,'sine',.2);say(habla()?cap(cuenta(c,th))+'.':String(c));
   });
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;
-    if(+b.dataset.v===n){b.classList.add('ok');win(`¡Muy bien! Son ${n}.`,numeros)}
+    if(+b.dataset.v===n){b.classList.add('ok');win(habla()?`¡Muy bien! Hay ${cuenta(n,th)}.`:`¡Muy bien! Son ${n}.`,numeros)}
     else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();say(`Ese es el ${b.dataset.v}. Cuenta otra vez.`)}
   });
 }
@@ -785,12 +899,15 @@ function musica(){
     if(beat.on){stopBeat();$('#beat').classList.remove('on')}
     else{startBeat();$('#beat').classList.add('on');say('¡Ritmo tecno! Toca las teclas encima del ritmo.')}
   };
-  cleanup=stopBeat;
+  // al dejar de tocar un momento, dice qué sonó (sin tapar la música)
+  let nt=0;
+  const dice=i=>{clearTimeout(nt);if(habla())nt=setTimeout(()=>{const s=ALLI.find(x=>x[0]===inst);comenta(inst==='piano'?`Suena ${KEYS[i][0].toLowerCase()}.`:TECHNO.includes(s)?`Suena ${s[2]}.`:`Canta ${s[2]}.`)},900)};
+  cleanup=()=>{clearTimeout(nt);stopBeat()};
   const mark=()=>{keys.forEach(k=>k.classList.remove('next'));if(song&&idx<song.length){const k=keys[song[idx]];k.classList.add('next');if(tvOn()&&document.activeElement.classList.contains('key'))focusEl(k)}};
   const hit=i=>{sound(i);const k=keys[i];k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),160)};
   keys.forEach(k=>k._ok=k.onpointerdown=e=>{
     if(e)e.preventDefault();if(lock)return;demo++;
-    const i=+k.dataset.i;hit(i);
+    const i=+k.dataset.i;if(habla())calla();hit(i);dice(i);
     if(song&&i===song[idx]){idx++;mark();if(idx===song.length)win('¡Tocaste toda la canción!',musica)}
   });
   if(song){
@@ -801,6 +918,7 @@ function musica(){
       setTimeout(()=>{if(my===demo&&t0===tok)mark()},song.length*420);
     };
   }
+  else if(habla()||antes)say('Toca las teclas. Vamos a hacer música.');
   mark();
 }
 /* ---------- colores ---------- */
@@ -813,17 +931,16 @@ function colores(){
   const opts=shuffle([t,...shuffle(pool.filter(c=>c!==t)).slice(0,n-1)]);
   const q=mode==='objeto'?`¿De qué color es ${t[3]}?`:`¿Dónde está el ${t[0]}?`;
   app.innerHTML=levelBar('colores',[['basicos','Fáciles'],['todos','Todos'],['objeto','¿De qué color es?']],speakerBtn)+
-   `<div class="stage"><div class="pic" id="pic">${mode==='objeto'?t[2]:'🎨'}</div><div class="ask" id="ask">${q}</div></div>
+   `<div class="stage"><div class="pic" id="pic"${mode==='objeto'?` data-di="Es ${t[3]}."`:''}>${mode==='objeto'?t[2]:'🎨'}</div><div class="ask" id="ask">${q}</div></div>
     <div class="opts">${opts.map(c=>`<button class="opt" data-v="${COLS.indexOf(c)}" aria-label="${c[0]}"><span class="dot" style="background:${c[1]}"></span></button>`).join('')}</div>`;
   bindLevels('colores',colores);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  pregunta(q,opts.map(c=>`El color ${c[0]}.`));
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;const c=COLS[+b.dataset.v];
     if(c===t){
       b.classList.add('ok');$('#pic').textContent=t[2];
       $('#ask').innerHTML=`<span class="word" style="color:${t[1]};-webkit-text-stroke:${t[0]==='blanco'?'2px #999':'0'}">${t[0].toUpperCase()}</span>`;
-      win(mode==='objeto'?`¡Sí! ${cap(t[3])} es de color ${t[0]}.`:`¡Muy bien! ${cap(t[0])}, como ${t[3]}.`,colores);
+      win(mode==='objeto'?`¡Sí! ${cap(t[3])} es de color ${t[0]}.`:`¡Muy bien! ${habla()?'El color '+t[0]:cap(t[0])}, como ${t[3]}.`,colores);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
       say(`Ese es el ${c[0]}. ${q}`);
@@ -852,8 +969,7 @@ function formas(){
    `<div class="stage"><div class="pic" id="pic">❓</div><div class="ask" id="ask">${q}</div></div>
     <div class="opts">${opts.map(([x,c],i)=>`<button class="opt" data-i="${i}" aria-label="${x.n}">${shapeSvg(x,c[2])}</button>`).join('')}</div>`;
   bindLevels('formas',formas);
-  $('#rep').onclick=()=>say(q);
-  say(q);
+  pregunta(q,opts.map(([x,c])=>`${cap(x.a)} ${x.n} ${x.a==='la'?c[1]:c[0]}.`));
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;const [x,c]=opts[+b.dataset.i];
     if(x===s&&(mode!=='color'||c===col)){
@@ -882,20 +998,18 @@ function quiz(game,data,lvOpts,nOf,qOf,okOf,sndOf=()=>null){
   // si el animal tiene grabación real: suena después de la pregunta "¿Quién hace…?" y al acertar
   const snd=sndOf(t);
   if(snd)loadSample(snd);
-  const ask=()=>say(q,()=>{if(snd&&mode==='sonido'&&!lock)setTimeout(()=>playAnimal(snd),250)});
-  $('#rep').onclick=ask;
-  ask();
+  pregunta(q,opts.map(x=>HACE[x.n]),()=>{if(snd&&mode==='sonido'&&!lock)setTimeout(()=>{if(!lock&&!hablando())playAnimal(snd)},250)});
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(lock)return;const x=opts[+b.dataset.i];
     if(x===t){
       b.classList.add('ok');$('#pic').textContent=t.e;
       $('#ask').innerHTML=`<span class="word">${t.n.toUpperCase()}</span>`;
-      hush()
+      calla();
       if(snd)playAnimal(snd);
-      win(okOf(t,mode),VIEWS[game],snd?1100:0);
+      win(okOf(t,mode)+(habla()?' '+HACE[t.n]:''),VIEWS[game],snd?1100:0);
     }else{
       b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops();
-      say(`${ese(x)} ${x.n}. ${q}`);
+      say(`${ese(x)} ${x.n}. ${habla()?HACE[x.n]+' ':''}${q}`);
     }
   });
 }
@@ -919,11 +1033,12 @@ function rompeGal(){
     <div class="gal">${PUZ.map((p,i)=>`<button data-p="${i}" class="${done.includes(p.id)?'ok':''}" aria-label="Rompecabezas ${i+1}"></button>`).join('')}</div>`;
   bindLevels('rompe',rompeGal);
   const q='¿Qué rompecabezas quieres armar? Toca una imagen.';
-  $('#rep').onclick=()=>say(q);say(q);
+  if(habla()){paseo(q,'[data-p]',b=>PUZ[+b.dataset.p].cap);$('#rep').onclick=()=>repetir()}
+  else{$('#rep').onclick=()=>say(q);say(q)}
   const btns=[...app.querySelectorAll('[data-p]')];
   // las escenas dibujadas se crean de a poco para no trabar la pantalla
   btns.forEach((b,k)=>setTimeout(()=>{if(b.isConnected)b.style.backgroundImage=`url(${pzSrc(PUZ[k])})`},k*15));
-  btns.forEach(b=>b.onclick=()=>{pzSel=PUZ[+b.dataset.p];tone(600,.1,'triangle',.2);rompe()});
+  btns.forEach(b=>b.onclick=()=>{pzSel=PUZ[+b.dataset.p];tone(600,.1,'triangle',.2);if(habla())antes=pzSel.cap+' ';rompe()});
 }
 function rompe(){
   if(!pzSel)return rompeGal();
@@ -938,8 +1053,9 @@ function rompe(){
   bindLevels('rompe',rompe);
   $('#gal').onclick=()=>{pzSel=null;rompeGal()};
   const q=tvOn()?'Arma el rompecabezas. Elige una pieza y después su lugar.':'Arma el rompecabezas. Arrastra cada pieza a su lugar.';
-  $('#rep').onclick=()=>say(q);
+  repetir=$('#rep').onclick=()=>say(q);
   say(q);
+  const veo=shuffle(VEO[pz.id]||[cap0]);let iv=0;const cuentaVeo=()=>veo[iv++%veo.length];
   const pzEl=$('#pz'),board=$('#board'),tray=$('#tray'),slots=[...board.children];
   const size=()=>{const s=slots[0].getBoundingClientRect();pzEl.style.setProperty('--pw',s.width+'px');pzEl.style.setProperty('--ph',s.height+'px')};
   const ro=new ResizeObserver(size);ro.observe(board);size();
@@ -952,7 +1068,7 @@ function rompe(){
     if(lock||pc.parentElement!==tray)return;
     const same=sel===pc;unselect();if(same)return;
     sel=pc;pc.classList.add('sel');board.classList.add('pick');ghost.style.cssText=bg(+pc.dataset.i);
-    tone(440,.08,'sine',.15);
+    tone(440,.08,'sine',.15);comenta('¿Dónde va la pieza?');
     if(tvOn())focusEl(slots.find(s=>!s.querySelector('.pc')));
   };
   pzCancel=()=>{if(!sel)return false;const pc=sel;unselect();focusEl(pc);return true};
@@ -962,14 +1078,19 @@ function rompe(){
     if(placed===n){
       board.classList.add('full');
       st.pzDone=[...new Set([...(st.pzDone||[]),pz.id])];save();
-      win(cap0,()=>{const my=tok;setTimeout(()=>{if(my===tok&&pzSel===pz){pzSel=null;rompeGal()}},1500)});
-    }else if(tvOn())focusEl(tray.querySelector('.pc'));
+      win(habla()?`Armaste el rompecabezas. ${cap0} ${cuentaVeo()} ${cuentaVeo()}`:cap0,()=>{const my=tok;setTimeout(()=>{if(my===tok&&pzSel===pz){pzSel=null;rompeGal()}},1500)});
+    }else{
+      if(habla())say(`¡Muy bien! ${cuentaVeo()} ${n-placed===1?'Falta una pieza.':`Faltan ${NUM[n-placed]} piezas.`}`);
+      if(tvOn())focusEl(tray.querySelector('.pc'));
+    }
   };
-  const wrong=()=>{oops();if(++miss%3===1)say('Ahí no va. Mira bien el dibujo.')};
+  const wrong=()=>{oops();if(++miss%3===1||habla())say('Ahí no va. Mira bien el dibujo.')};
   slots.forEach(s=>{
     s._foc=s.onmouseenter=()=>{if(sel&&!s.querySelector('.pc'))s.appendChild(ghost)};
     s._ok=s.onclick=()=>{if(!sel||lock||s.querySelector('.pc'))return;s.dataset.i===sel.dataset.i?place(sel,s):wrong()};
   });
+  // tocar el tablero (también las piezas ya puestas) cuenta algo de la imagen
+  board.addEventListener('click',()=>{if(habla()&&!lock&&!sel&&!hablando())say(cuentaVeo())});
   tray.querySelectorAll('.pc').forEach(pc=>{
     let dx=0,dy=0,drag=false,x0=0,y0=0;
     pc._ok=()=>select(pc);
@@ -979,7 +1100,7 @@ function rompe(){
       const s=slots[0].getBoundingClientRect();
       dx=s.width/2;dy=s.height/2;drag=true;x0=e.clientX;y0=e.clientY;
       pc.classList.add('drag');pc.style.left=e.clientX-dx+'px';pc.style.top=e.clientY-dy+'px';
-      tone(440,.08,'sine',.15);
+      tone(440,.08,'sine',.15);comenta('Toma la pieza.');
     };
     pc.onpointermove=e=>{if(drag){pc.style.left=e.clientX-dx+'px';pc.style.top=e.clientY-dy+'px'}};
     const drop=e=>{
@@ -1035,7 +1156,7 @@ function salta(){
     <button class="round sm" id="lp" aria-label="Nivel anterior" ${li===0?'disabled':''}>‹</button>
     <span class="chip on">Nivel ${li+1}</span>
     <button class="round sm" id="ln" aria-label="Nivel siguiente" ${li>=max?'disabled':''}>›</button>
-    <div class="seq" id="seq">${seq.map(c=>`<span>${c}</span>`).join('')}${lv.e?`<span class="emo">${lv.e}</span>`:''}</div>
+    <div class="seq" id="seq">${seq.map(c=>`<span data-di="${nombra(c)}">${c}</span>`).join('')}${lv.e?`<span class="emo" data-di="${HACE[lv.w]}">${lv.e}</span>`:''}</div>
     <span class="spacer"></span><button class="round sm face" id="hb" aria-label="Cambiar personaje" style="background-image:url(${HEROES[(st.lv.hero||1)-1].img})"></button>${speakerBtn}</div>
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="pad l"><button class="ctl" id="bl" aria-label="Izquierda">◀</button><button class="ctl" id="br" aria-label="Derecha">▶</button></div>
@@ -1109,7 +1230,7 @@ function salta(){
   addEventListener('keydown',kd);addEventListener('keyup',ku);
   gw.oncontextmenu=e=>e.preventDefault();
 
-  const gotoLevel=i=>{st.lv.salta=i;save();salta()};
+  const gotoLevel=i=>{if(habla())antes=`Nivel ${i+1}. `;st.lv.salta=i;save();salta()};
   $('#lp').onclick=()=>gotoLevel(li-1);
   $('#ln').onclick=()=>gotoLevel(li+1);
   $('#again').onclick=()=>gotoLevel(li);
@@ -1162,7 +1283,7 @@ function salta(){
       p.x=Math.max(34,Math.min(W-34,p.x+p.vx*f));
       if(jumpBuf>0){
         jumpBuf-=dt;
-        if(p.on){p.vy=-17.5;p.on=false;jumpBuf=0;tone(520,.12,'square',.06);tone(780,.12,'square',.05,.06)}
+        if(p.on){p.vy=-17.5;p.on=false;jumpBuf=0;comenta('¡Salta alto!');tone(520,.12,'square',.06);tone(780,.12,'square',.05,.06)}
       }
     }else p.vx*=.8;
     const py=p.y;
@@ -1180,6 +1301,7 @@ function salta(){
       for(const it of items){
         if(it.got)continue;
         it.cool=Math.max(0,it.cool-dt);
+        if(!it.dicho&&habla()&&!hablando()&&Math.abs(p.x-it.x)<230){it.dicho=true;comenta(`Mira ${nameOf(it.c)}.`)}
         const iy=it.y+Math.sin(t/320+it.ph)*5;
         if(Math.abs(p.x-it.x)<56&&p.y-120<iy+30&&p.y>iy-30){
           if(it.c===seq[next]){
@@ -1187,7 +1309,7 @@ function salta(){
             burst(it.x,iy,['#ffd000','#ff5d5d','#2f8ff0','#2fb556','#fff']);
             tone(660,.15,'triangle',.25);tone(990,.25,'triangle',.25,.1);
             if(next===seq.length)finish();
-            else say(`${sayIt(it.c)}. Ahora busca ${nameOf(seq[next])}.`);
+            else say(`${habla()?nombra(it.c):sayIt(it.c)+'.'} Ahora busca ${nameOf(seq[next])}.`);
           }else if(it.cool<=0){
             it.cool=2500;oops();
             if(p.on)p.vy=-7;
@@ -1327,7 +1449,7 @@ function autos(){
     <button class="round sm" id="lp" aria-label="Carrera anterior" ${li===0?'disabled':''}>‹</button>
     <span class="chip on">Carrera ${li+1}</span>
     <button class="round sm" id="ln" aria-label="Carrera siguiente" ${li>=max?'disabled':''}>›</button>
-    <div class="seq" id="seq">${pasos.map(p=>`<span>${p.v||p.c}</span>`).join('')}${lv.e?`<span class="emo">${lv.e}</span>`:''}</div>
+    <div class="seq" id="seq">${pasos.map(p=>`<span data-di="${p.v?p.q:nombra(p.c)}">${p.v||p.c}</span>`).join('')}${lv.e?`<span class="emo" data-di="${HACE[lv.w]}">${lv.e}</span>`:''}</div>
     <span class="spacer"></span><button class="round sm face" id="hb" aria-label="Cambiar quién maneja"></button>${speakerBtn}</div>
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="pad l"><button class="ctl" id="bl" aria-label="Izquierda">◀</button><button class="ctl" id="br" aria-label="Derecha">▶</button></div>
@@ -1359,7 +1481,7 @@ function autos(){
   const mover=d=>{if(fin)return;const n=Math.max(-1,Math.min(1,carril+d));if(n!==carril){carril=n;tone(330+n*60,.07,'sine',.1)}};
   const acelera=()=>{
     if(fin||sale>0||turbo>0||turbos<1)return;
-    turbos--;turbo=1300;[220,330,440,660].forEach((f,i)=>tone(f,.18,'sawtooth',.08,i*.06));
+    turbos--;turbo=1300;comenta('¡Vamos rápido!');[220,330,440,660].forEach((f,i)=>tone(f,.18,'sawtooth',.08,i*.06));
   };
   // controles: flechas o números (4 y 6), 5 u OK turbo; botones en pantalla; o tocar el carril
   let rep=0;
@@ -1374,10 +1496,10 @@ function autos(){
   cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width;const n=x<.38?-1:x>.62?1:0;mover(n-carril)};
   gw.oncontextmenu=e=>e.preventDefault();
 
-  const ir=i=>{st.lv.autos=i;save();autos()};
+  const ir=i=>{if(habla())antes=`Carrera ${i+1}. `;st.lv.autos=i;save();autos()};
   $('#lp').onclick=()=>ir(li-1);$('#ln').onclick=()=>ir(li+1);$('#again').onclick=()=>ir(li);$('#nx').onclick=()=>ir(li+1);
   $('#rep').onclick=()=>say(paso<pasos.length?pasos[paso].q:'¡A correr!');
-  $('#hb').onclick=()=>{st.lv.hero=st.lv.hero===2?1:2;save();hero=HEROES[st.lv.hero-1];cara();tone(600,.1,'triangle',.2)};
+  $('#hb').onclick=()=>{st.lv.hero=st.lv.hero===2?1:2;save();hero=HEROES[st.lv.hero-1];cara();tone(600,.1,'triangle',.2);if(habla())say('¡Cambio! Ahora maneja el hermano.')};
   say(intro);
 
   // motor: un zumbido suave que sube con la velocidad
@@ -1388,21 +1510,22 @@ function autos(){
   const chispas=cs=>{for(let i=0;i<20;i++){const a=Math.random()*6.28,v=4+Math.random()*7;parts.push({x:0,y:-70,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:1,c:pick(cs)})}};
   // choque de dibujos animados: trompo, ¡PUM!, humo y estrellas; el otro auto sale empujado
   function chocar(){
-    golpe=950;choque=1000;
+    golpe=950;choque=1000;comenta('¡Pum! Chocamos los autos.');
     otro.emp=900;otro.z=pos+ZP+80;otro.l=otro.l===0?(px>0?-1:1):0;
     for(let i=0;i<14;i++){const a=Math.random()*6.28,v=3+Math.random()*6;parts.push({x:Math.cos(a)*30,y:-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,l:1.1,e:i%2?'⭐':'💨',m:30+Math.random()*22})}
     tone(150,.25,'square',.14);tone(70,.4,'sawtooth',.16,.04);
     try{const n=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),h=ac.currentTime;n.buffer=getNoise();b.type='lowpass';b.frequency.value=1400;
       g.gain.setValueAtTime(.4,h);g.gain.exponentialRampToValueAtTime(.0001,h+.35);n.connect(b).connect(g).connect(ac.destination);n.start(h);n.stop(h+.36)}catch(e){}
   }
+  const bienDe=p=>habla()&&/^\S+\.$/.test(p.bien)?nombra(p.c):p.bien;
   function cruzaFila(){
     const f=fila.f.find(o=>Math.abs(o.l*LANE-px)<.33),p=pasos[paso];fila=null;
     if(f&&f.ok){
       seqEls[paso].classList.add('got');seqEls[paso].textContent=p.c;
       paso++;falla=0;chispas(['#ffd000','#ff5d5d','#2f8ff0','#2fb556','#fff']);
       tone(660,.15,'triangle',.25);tone(990,.25,'triangle',.25,.1);
-      if(paso===pasos.length){meta=pos+ZP+vel*2.4;say(p.bien)}
-      else{say(`${p.bien} ${pasos[paso].q2}`);nuevaFila(lv.ini||lv.sum?5:3.9)}
+      if(paso===pasos.length){meta=pos+ZP+vel*2.4;say(bienDe(p))}
+      else{say(`${bienDe(p)} ${pasos[paso].q2}`);nuevaFila(lv.ini||lv.sum?5:3.9)}
     }else{
       falla++;
       if(f){oops();choque=500;mala={c:f.c,t:2600};say(`${p.mal(f.c)} ${p.q}`)}else say(p.q);
@@ -1443,6 +1566,8 @@ function autos(){
     px+=(carril*LANE-px)*Math.min(1,7*s);
     crece+=(1+.65*prog()-crece)*Math.min(1,4*s);
     if(motG){try{mot.frequency.value=42+vel/70}catch(e){}}
+    // nombra las fichas que vienen, de izquierda a derecha
+    if(fila&&!fila.dicha&&habla()&&!hablando()&&fila.z-pos-ZP<vel*2.4){fila.dicha=true;comenta('Viene '+[...fila.f].sort((a,b)=>a.l-b.l).map(o=>/\d/.test(o.c)?`el ${o.c}`:`la ${LET[o.c][0]}`).join(' y ')+'.')}
     if(fila&&fila.z<=pos+ZP)cruzaFila();
     if(meta&&!fin&&meta<=pos+ZP)llegar();
     // otros autos, más lentos, para adelantar
@@ -1635,7 +1760,7 @@ function lluvia(){
     <button class="round sm" id="lp" aria-label="Nivel anterior" ${li===0?'disabled':''}>‹</button>
     <span class="chip on">Nivel ${li+1}</span>
     <button class="round sm" id="ln" aria-label="Nivel siguiente" ${li>=max?'disabled':''}>›</button>
-    <div class="seq" id="seq">${Array.from({length:total},(_,i)=>`<span>${libre?'':pasos[i].v||pasos[i].c}</span>`).join('')}${lv.e?`<span class="emo">${lv.e}</span>`:''}</div>
+    <div class="seq" id="seq">${Array.from({length:total},(_,i)=>`<span${libre?'':` data-di="${pasos[i].v?pasos[i].q:nombra(pasos[i].c)}"`}>${libre?'':pasos[i].v||pasos[i].c}</span>`).join('')}${lv.e?`<span class="emo" data-di="${HACE[lv.w]}">${lv.e}</span>`:''}</div>
     <span class="spacer"></span>${speakerBtn}</div>
    <div class="gw" id="gw"><canvas id="cv"></canvas>
     <div class="tvhint"><b>4</b> ◀ &nbsp; <b>6</b> ▶ &nbsp; <b>5</b> repetir<span> &nbsp; <b>8</b> opciones</span></div>
@@ -1654,7 +1779,7 @@ function lluvia(){
   let paso=0,falla=0,gotas=[],cola=[],bolsa=[],bx=.5,tx=.5,sale=libre?3000:4200,visto=null,mala=null,parts=[],arco=0,brinca=0,fin=false,ultCol=-1,raf=0,t=0,last=performance.now();
   const charcos=Array.from({length:36},()=>({x:Math.random(),y:Math.random(),v:.55+Math.random()*.4}));
   const saca=()=>{if(!bolsa.length)bolsa=shuffle(pal?palabrasDe(lv).map(w=>w.w):lv.libre);return bolsa.pop()};
-  const suelta=(c,ok,col)=>gotas.push({c,ok,col,y:-90,f:Math.random()*6});
+  const suelta=(c,ok,col)=>{gotas.push({c,ok,col,y:-90,f:Math.random()*6});comenta(pal?`Ahí dice ${c}.`:`Cae la ${LET[c][0]}.`)};
   // tanda: lo que se pide y otras que confunden, en columnas distintas y una después de otra
   function tanda(){
     const p=pasos[paso],todas=pal?palabrasDe(lv).filter(w=>w.e!==p.v).map(w=>w.w):lv.w?ALL:lv.busca;
@@ -1677,7 +1802,7 @@ function lluvia(){
   cv.onpointermove=sigue;
   gw.oncontextmenu=e=>e.preventDefault();
 
-  const ir=i=>{st.lv.lluvia=i;save();lluvia()};
+  const ir=i=>{if(habla())antes=`Nivel ${i+1}. `;st.lv.lluvia=i;save();lluvia()};
   $('#lp').onclick=()=>ir(li-1);$('#ln').onclick=()=>ir(li+1);$('#again').onclick=()=>ir(li);$('#nx').onclick=()=>ir(li+1);
   $('#rep').onclick=()=>{if(!fin)say(pide())};
   say(introLluvia(lv)+(libre?'':' '+pide()));
@@ -1693,7 +1818,7 @@ function lluvia(){
     }
     chispas(colX(g.col),barY(),gotaCol(c));brinca=400;falla=0;
     tone(660,.15,'triangle',.22);tone(990,.25,'triangle',.22,.1);
-    const w=pal?emo[c]:null,dice=w?leeP(w):libre?`La ${LET[c][0]}, de ${LET[c][1]}.`:p.bien;
+    const w=pal?emo[c]:null,dice=habla()?(w?`${w.s.join(', ')}. ${HACE[c]}`:/^\S+\.$/.test(p?p.bien:'x.')?nombra(c):p.bien):w?leeP(w):libre?`La ${LET[c][0]}, de ${LET[c][1]}.`:p.bien;
     visto={c,e:w?w.e:LET[c][2],t:2300};mala=null;
     const s=seqEls[paso];s.classList.add('got');s.textContent=w?w.e:c;
     paso++;
@@ -1955,10 +2080,20 @@ function cuGal(){
   app.innerHTML=`<h2 class="cu-h">¿Qué cuento te cuento?</h2>
     <div class="cu-gal">${CUENTOS.map((c,i)=>`<button class="cu-card" data-c="${i}">${scene(c.p[0][0],'mini')}<span class="cu-t">${done[i]?'<b>★</b> ':''}${c.t}</span></button>`).join('')}</div>`;
   // al tocar un cuento, la app lo cuenta entero: dice el título, lee cada página y pasa sola a la siguiente
-  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;cuPage=0;cuPlay=true;cuRead();scrollTo(0,0)});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cuSel=+b.dataset.c;calla();cuPage=0;cuPlay=true;cuRead();scrollTo(0,0)});
+  if(habla())paseo('¿Qué cuento te cuento?','.cu-card',b=>CUENTOS[+b.dataset.c].t+'.');
 }
 let cuPlay=true;
+// tocar un dibujo del cuento: dice qué es y qué hace, y el cuento sigue
+function tocaEscena(sigue){
+  app.querySelectorAll('.sc.big span').forEach(s=>s.onclick=()=>{
+    if(!habla()||lock)return;const my=++cuTok;
+    say(EMO[s.textContent]||'Mira esto.',()=>{if(my===cuTok){corta();if(sigue&&cuPlay)setTimeout(()=>{if(my===cuTok)cuRead()},400)}});
+    s.classList.add('luz');
+  });
+}
 function cuSpeak(partes,onb,onend){
+  corta();
   const txt=partes.join(' ');
   // cada página dura un mínimo, aunque la voz falle o termine de golpe
   const t0=Date.now(),min=usaGrabada()?1000+txt.length*40:1800+txt.length*55;
@@ -1979,6 +2114,7 @@ function cuSpeak(partes,onb,onend){
   usaGrabada()?decirGrabado(partes,fin,onb,aparato):aparato();
 }
 function cuRead(){
+  repetir=null;
   const c=CUENTOS[cuSel],my=++cuTok;
   if(cuPage>=c.p.length)return cuFin();
   const [s,txt]=c.p[cuPage],words=txt.split(' ');
@@ -1998,14 +2134,18 @@ function cuRead(){
     e=>{if(my!==cuTok||(e.name&&e.name!=='word'))return;let k=-1;starts.forEach((p,i)=>{if(p<=e.charIndex)k=i});mark(k)},
     ()=>{if(my!==cuTok)return;mark(-1);
       if(cuPlay&&screen==='cuentos')setTimeout(()=>{if(my===cuTok&&cuPlay&&screen==='cuentos'){tone(880,.15,'sine',.12);cuPage++;cuRead()}},1100)});
-  ws.forEach(w=>w.onclick=()=>{cuTok++;cuPlay=false;$('#cuPlay').textContent='▶ Contar';mark(+w.dataset.w);say(w.textContent.replace(/[¡!¿?.,:;…—]/g,''),()=>mark(-1))});
+  ws.forEach(w=>w.onclick=()=>{cuTok++;cuPlay=false;$('#cuPlay').textContent='▶ Contar';const i=+w.dataset.w;mark(i);
+    // en la tableta, nunca una palabra sola: va con la de al lado ("un pajarito", "pajarito azul")
+    const limpia=x=>x.replace(/[¡!¿?.,:;…—]/g,''),j=!habla()?i:i===0||(limpia(words[i]).length<4&&i<words.length-1)?i+1:i-1;
+    say(limpia(j===i||!words[j]?words[i]:words[Math.min(i,j)]+' '+words[Math.max(i,j)]),()=>mark(-1))});
+  tocaEscena(true);
   $('#cuPlay').onclick=()=>{
     cuPlay=!cuPlay;
-    if(cuPlay){cuRead()}else{cuTok++;hush();mark(-1);$('#cuPlay').textContent='▶ Contar'}
+    if(cuPlay){cuRead()}else{cuTok++;calla();mark(-1);$('#cuPlay').textContent='▶ Contar'}
   };
   $('#cuPrev').onclick=()=>{if(cuPage>0){cuPage--;cuRead()}};
   $('#cuNext').onclick=()=>{tone(660,.12,'sine',.2);cuPage++;cuRead()};
-  $('#cuOtros').onclick=()=>{cuTok++;hush();cuSel=null;cuGal()};
+  $('#cuOtros').onclick=()=>{cuTok++;calla();cuSel=null;cuGal()};
   if(cuPlay)setTimeout(()=>{if(my===cuTok)tell()},300);
   if(c.p[cuPage+1])precargaVoz(c.p[cuPage+1][1]);
 }
@@ -2016,7 +2156,8 @@ function cuFin(){
     ${scene(c.p[c.p.length-1][0],'big')}
     <p class="cu-txt fin">¡Fin!</p>
     <div class="cu-nav"><button class="chip" id="cuAgain">↺ Contar otra vez</button><button class="chip nx" id="cuMas">📚 Otro cuento</button></div>`;
-  const back=()=>{cuTok++;hush();cuSel=null;cuGal()};
+  tocaEscena(false);
+  const back=()=>{cuTok++;calla();cuSel=null;cuGal()};
   $('#cuAgain').onclick=()=>{cuPage=0;cuPlay=true;cuRead()};
   $('#cuOtros').onclick=back;$('#cuMas').onclick=back;
   cuSpeak(['Y colorín colorado, este cuento se ha acabado.'],null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
@@ -2034,7 +2175,7 @@ if(esTV)document.body.classList.add('tv');
 function pushBack(){if(!pushed)try{history.pushState({juego:1},'');pushed=true}catch(e){}}
 function goBack(){
   if(pzCancel&&pzCancel())return true;
-  if(screen==='cuentos'&&cuSel!==null){cuTok++;hush();cuSel=null;cuGal();return true}
+  if(screen==='cuentos'&&cuSel!==null){cuTok++;calla();cuSel=null;cuGal();return true}
   if(screen==='rompe'&&pzSel){tok++;lock=false;stopGame();pzSel=null;rompeGal();return true}
   if(screen!=='home'){go('home');return false}
   return false;
@@ -2107,7 +2248,7 @@ addEventListener('keydown',e=>{
   if(screen==='musica'&&c>=49&&c<=56){eat();const k=app.querySelectorAll('.key')[c-49];if(k&&!e.repeat)k._ok();return}
   if(!dir&&c!==13)return;
   document.body.classList.add('tv','rc');document.body.classList.remove('dedo');
-  if(!st.control){st.control=1;save()}
+  if(!st.control&&!letraWasd(e)){st.control=1;save()} // las letras no son de un control remoto
   const inMenu=targets().includes(cur);
   if(deAccion()&&!overlay()){
     if(!inMenu){ // jugando: las flechas y OK son del personaje; abajo abre las opciones
@@ -2139,7 +2280,7 @@ $('#full').onclick=()=>{
 $('#go').onclick=()=>{
   tone(523,.2);pickVoice();
   $('#start').remove();
-  say('¡Hola! ¿A qué jugamos?');
+  if(habla()&&screen==='home'){antes='¡Hola! ';home()}else say('¡Hola! ¿A qué jugamos?');
 };
 const start=d=>go(d&&d.s&&(d.s==='home'||VIEWS[d.s])?d.s:'home');
 const hot=window.claude&&window.claude.hot; // sin "?." para que abra en televisores antiguos
