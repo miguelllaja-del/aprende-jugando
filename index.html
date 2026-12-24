@@ -98,6 +98,8 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .tray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:flex-start;background:var(--soft);border-radius:20px;padding:12px;min-height:120px}
 .pc{width:calc(var(--pw)*.62);height:calc(var(--ph)*.62);border-radius:10px;box-shadow:0 5px 0 rgba(0,0,0,.2);touch-action:none;cursor:grab;flex:none;background-repeat:no-repeat}
 .pc.drag{position:fixed;z-index:50;width:var(--pw);height:var(--ph);box-shadow:0 14px 26px rgba(0,0,0,.35);border-radius:4px;cursor:grabbing}
+/* con 12 y 16 piezas, en horizontal van de a tres por fila (con 6 y 9, de a dos) para que quepan todas */
+@media (min-aspect-ratio:1/1){.pz.n6 .tray .pc:not(.drag),.pz.n9 .tray .pc:not(.drag){width:calc(var(--pw)*.5);height:calc(var(--ph)*.5)}.pz.n12 .tray .pc:not(.drag),.pz.n16 .tray .pc:not(.drag){width:calc(var(--pw)*.47);height:calc(var(--ph)*.47)}.pz.n12 .tray,.pz.n16 .tray{gap:10px 8px}}
 .slot .pc{width:100%;height:100%;border-radius:0;box-shadow:none;animation:pop .3s}
 /* cuentos */
 .cu-h{margin:4px 0 14px;font-size:clamp(24px,3.4vw,34px)}
@@ -339,7 +341,7 @@ const EMO={'☁️':'La nube flota.','☀️':'El sol calienta.','🐦':'El paja
 '🚂':'El tren hace chu chu.','🐰':'El conejo salta.','🪨':'La piedra es dura.','🐞':'La mariquita vuela.','🏖️':'Vamos a la playa.','🏰':'Un castillo de arena.','🦀':'El cangrejo camina de lado.','🐚':'La concha es del mar.',
 '🐬':'El delfín salta.','🌅':'El sol se va a dormir.','🍦':'El helado está frío.'};
 const COSAS={'🍎':['una','manzana'],'⭐':['una','estrella'],'🐟':['un','pez','peces'],'🎈':['un','globo'],'🐞':['una','mariquita'],'🍓':['una','fresa'],'🚗':['un','auto'],'🌸':['una','flor','flores'],'🐥':['un','pollito'],'⚽':['una','pelota'],'🍌':['un','plátano'],'🐢':['una','tortuga']};
-const NUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+const NUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis'];
 const cuenta=(n,e)=>{const [un,s,p]=COSAS[e];return n===1?`${un} ${s}`:`${NUM[n]} ${p||s+'s'}`};
 const INVITA={salta:'Elon y Lio saltan.',autos:'Los autos corren.',lluvia:'Llueven letras.',letras:'Vemos las letras.',palabras:'Vamos a leer.',cuentos:'Escuchamos un cuento.',numeros:'Vamos a contar.',colores:'Vemos los colores.',
   formas:'Vemos las formas.',animales:'Los animales hablan.',casa:'Esta es mi casa.',rompe:'Armamos un rompecabezas.',musica:'Tocamos música.'};
@@ -1025,10 +1027,11 @@ const casa=()=>quiz('casa',HOUSE,[['nombre','¿Dónde está?'],['uso','¿Para qu
 
 /* ---------- rompecabezas ---------- */
 let pzSel=null,pzCancel=null;
+const PIEZAS=[4,6,9,12,16].map(n=>[n,n+' piezas']);
 // galería: los niños eligen qué imagen armar; las ya armadas llevan una estrella
 function rompeGal(){
   const done=st.pzDone||[];
-  app.innerHTML=levelBar('rompe',[[4,'4 piezas'],[6,'6 piezas'],[9,'9 piezas']],speakerBtn)+
+  app.innerHTML=levelBar('rompe',PIEZAS,speakerBtn)+
    `<div class="ask" style="margin:0 0 12px">¿Cuál quieres armar?</div>
     <div class="gal">${PUZ.map((p,i)=>`<button data-p="${i}" class="${done.includes(p.id)?'ok':''}" aria-label="Rompecabezas ${i+1}"></button>`).join('')}</div>`;
   bindLevels('rompe',rompeGal);
@@ -1042,11 +1045,11 @@ function rompeGal(){
 }
 function rompe(){
   if(!pzSel)return rompeGal();
-  const n=st.lv.rompe, [c,r]=n===4?[2,2]:n===6?[3,2]:[3,3];
+  const n=st.lv.rompe, [c,r]=n===4?[2,2]:n===6?[3,2]:n===9?[3,3]:n===12?[4,3]:[4,4];
   const pz=pzSel, src=pzSrc(pz), cap0=pz.cap;
   const cells=Array.from({length:n},(_,i)=>i);
   const bg=i=>`background-image:url(${src});background-size:${c*100}% ${r*100}%;background-position:${(i%c)/(c-1)*100}% ${Math.floor(i/c)/(r-1)*100}%`;
-  app.innerHTML=levelBar('rompe',[[4,'4 piezas'],[6,'6 piezas'],[9,'9 piezas']],'<button class="chip" id="gal">▦ Elegir otro</button>'+speakerBtn)+
+  app.innerHTML=levelBar('rompe',PIEZAS,'<button class="chip" id="gal">▦ Elegir otro</button>'+speakerBtn)+
    `<div class="pz n${n}" id="pz"><div class="board" id="board" style="--pimg:url(${src});grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">
      ${cells.map(i=>`<div class="slot" data-i="${i}" tabindex="-1"></div>`).join('')}</div>
      <div class="tray" id="tray">${shuffle(cells).map(i=>`<div class="pc" data-i="${i}" tabindex="-1" style="${bg(i)}"></div>`).join('')}</div></div>`;
