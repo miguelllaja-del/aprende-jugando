@@ -106,6 +106,7 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 .q15 .marco{flex:none;background:#8a5a2b;border-radius:20px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);touch-action:none}
 .q15 .cama{position:relative;background:#4a2f14;border-radius:10px;overflow:hidden}
 .q15 .cama::before{content:"";display:block;padding-top:56.25%}
+.q15.cuad .cama::before{padding-top:100%}
 .fi{position:absolute;border-radius:9px;background-repeat:no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.22);cursor:pointer;transition:left .16s,top .16s}
 .mezcla .fi{transition-duration:.05s}
 .fi.hueco{opacity:0;pointer-events:none;transition:opacity .5s}
@@ -390,6 +391,8 @@ const VEO={
   'gen-ciudad':['El camión de bomberos corre.','La patrulla pasa rápido.','La ambulancia ayuda.','El helicóptero vuela.','El semáforo tiene luces.'],
   'gen-selva':['El león ruge.','El elefante echa agua.','La jirafa come hojas.','El mono trepa.','El loro habla.'],
   'gen-arcoiris':['El unicornio corre.','El arcoíris tiene colores.','La mariposa vuela.','Los globos suben.','El sol calienta.'],
+  'q15-dino':['El dinosaurio sonríe.','El sol calienta.','La nube flota.','Tiene picos en la espalda.','La cola es larga.'],
+  'q15-gato':['El gato tiene bigotes.','La luna brilla.','El sol calienta.','Las hojas crecen.','La cola tiene rayas.'],
   'gen-numeros':['Una manzana roja.','Dos plátanos amarillos.','Tres fresas ricas.'],
   'gen-abc':['La abeja hace miel.','El barco navega.','La casa es grande.']};
 const nombra=c=>/\d/.test(c)?`El número ${c}.`:`La ${LET[c][0]}, de ${LET[c][1]}.`;
@@ -1144,7 +1147,11 @@ function rompe(){
 let qSel=null;
 const FICHAS=[[3,'3 fichas'],[8,'8 fichas'],[15,'15 fichas']];
 const QNUM={id:'q-numeros',nums:1,cap:'¡Los números están en orden!'};
-const QUIN=[QNUM,...PUZ];
+// los mismos dibujos de los rompecabezas impresos: cuadrados y de dos colores
+const QUIN=[QNUM,
+  {id:'q15-dino',src:'img/q15-dino.png',cuad:'#f7c531',cap:'¡El dinosaurio pasea bajo el sol!'},
+  {id:'q15-gato',src:'img/q15-gato.png',cuad:'#1e2127',cap:'¡El gato mira el sol, la luna y las estrellas!'},
+  ...PUZ];
 const qSrc=p=>{
   if(!p.nums)return pzSrc(p);
   if(p.src)return p.src;
@@ -1163,7 +1170,7 @@ function quinceGal(){
   if(habla()){paseo(q,'[data-p]',b=>QUIN[+b.dataset.p].cap);$('#rep').onclick=()=>repetir()}
   else{repetir=$('#rep').onclick=()=>say(q);say(q)}
   const btns=[...app.querySelectorAll('[data-p]')];
-  btns.forEach((b,k)=>setTimeout(()=>{if(b.isConnected)b.style.backgroundImage=`url(${qSrc(QUIN[k])})`},k*15));
+  btns.forEach((b,k)=>setTimeout(()=>{if(!b.isConnected)return;const p=QUIN[k];b.style.backgroundImage=`url(${qSrc(p)})`;if(p.cuad){b.style.backgroundSize='contain';b.style.backgroundRepeat='no-repeat';b.style.backgroundColor=p.cuad}},k*15));
   btns.forEach(b=>b.onclick=()=>{qSel=QUIN[+b.dataset.p];tone(600,.1,'triangle',.2);quince()});
 }
 function quince(){
@@ -1172,7 +1179,7 @@ function quince(){
   const pz=qSel,src=qSrc(pz),n=st.lv.quince,c=n===3?2:n===8?3:4,tot=c*c;
   const conNum=()=>!!pz.nums||!!st.qNum;
   app.innerHTML=levelBar('quince',FICHAS,`${pz.nums?'':`<button class="chip${st.qNum?' on':''}" id="qnu">1 2 3</button>`}<button class="chip" id="qay">💡 Ayuda</button><button class="chip" id="qot">🔀 Otra vez</button><button class="chip" id="gal">▦ Elegir otro</button>`+speakerBtn)+
-   `<div class="q15${pz.nums?' nums':''}" id="q15"><div class="marco"><div class="cama lista" id="cama">${Array.from({length:tot},(_,i)=>
+   `<div class="q15${pz.nums?' nums':''}${pz.cuad?' cuad':''}" id="q15"><div class="marco"><div class="cama lista" id="cama">${Array.from({length:tot},(_,i)=>
      `<div class="fi${i===tot-1?' hueco':''}" data-i="${i}" style="width:${100/c}%;height:${100/c}%;background-image:url(${src});background-size:${c*100}% ${c*100}%;background-position:${i%c/(c-1)*100}% ${Math.floor(i/c)/(c-1)*100}%">${i<tot-1?`<b>${i+1}</b>`:''}</div>`).join('')}</div></div>
      <div class="muestra">${pz.nums?'':`<img src="${src}" alt="Así queda el dibujo">`}<span id="qmo"></span><div class="qtv"><b>2 4 6 8</b> mover<br><b>5</b> opciones</div></div></div>`;
   const caja=$('#q15'),marco=caja.querySelector('.marco'),cama=$('#cama'),fi=[...cama.children];
@@ -1194,7 +1201,7 @@ function quince(){
   const medida=()=>{
     const ancho=caja.clientWidth,alto=Math.max(200,innerHeight-caja.getBoundingClientRect().top-window.pageYOffset-28);
     const lado=innerWidth>innerHeight;
-    marco.style.width=Math.min(lado?ancho*.77:ancho,(alto-20)*16/9+20)+'px';
+    marco.style.width=Math.min(lado?ancho*.77:ancho,(alto-20)*(pz.cuad?1:16/9)+20)+'px';
   };
   addEventListener('resize',medida);window.scrollTo(0,0);medida();
   const q=()=>tvOn()?'Mueve las fichas con las flechas. Ordena el dibujo.':'Toca una ficha al lado del hueco. Ordena el dibujo.';

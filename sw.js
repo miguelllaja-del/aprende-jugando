@@ -6,6 +6,7 @@ const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './ico
       'rz-juntos', 'rz-pajarito', 'rz-ardilla', 'rz-casita', 'rz-abrazo',
       'rz-casa-jugando', 'rz-torre', 'rz-torre-cae', 'rz-bosque', 'rz-conejo', 'rz-idea',
       'rz-trayendo', 'rz-fiesta', 'rz-baile', 'rz-baile-final', 'rz-atardecer'].map(n => `./img/${n}.jpg`),
+  './img/q15-dino.png', './img/q15-gato.png',
   ...['gato', 'perro', 'pato', 'vaca', 'oveja', 'pollito'].map(n => `./snd/${n}.wav`)];
 
 self.addEventListener('install', e => {
