@@ -26,6 +26,7 @@ for(const t of D.ANIMALS)add(`¿Quién hace ${t.s}?`,`¿Dónde está ${t.a} ${t.
 for(const t of D.HOUSE)add(t.u,`¿Dónde ${t.a==='las'?'están':'está'} ${t.a} ${t.n}?`,`${cap(t.a)} ${t.n}.`,`${ese(t)} ${t.n}.`);
 add('¿Qué rompecabezas quieres armar? Toca una imagen.','Arma el rompecabezas. Elige una pieza y después su lugar. Arrastra cada pieza a su lugar.','Ahí no va. Mira bien el dibujo.');
 D.PUZ.forEach(p=>add(p.cap));
+add('¿Qué dibujo quieres ordenar? Toca una imagen.','Mira bien el dibujo. Ahora se desordena.','Mueve las fichas con las flechas. Toca una ficha al lado del hueco. Ordena el dibujo.','¡Ordenaste el dibujo!','¡Los números están en orden!');
 add('Cuenta hacia atrás.','Atrapa los números en orden.','Atrapa las vocales en orden.','¿Quién va adelante?','¡Ganaste todos los niveles! ¡Eres un campeón!');
 D.LEVELS.forEach((l,i)=>{add(`Pasaste el nivel ${i+1}.`);if(l.w)add(`Forma la palabra ${l.w}.`,`Formaste la palabra ${l.w}.`)});
 add('¡A correr!','No, esa no es la respuesta.','No, ese no es.','No, esa no es.','¡Llegaste a la meta!','¡Ganaste todas las carreras!');

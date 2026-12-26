@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Aprende jugando</title>
-<meta name="claude:search" content="Juego educativo para niños pequeños con trece actividades: letras, lectura de sílabas y palabras, contar números, colores, formas, animales y sus sonidos, objetos de la casa, rompecabezas ilustrados, un juego de plataformas donde se salta para atrapar letras y números en orden pasando niveles, carreras de autos donde se atrapan letras, números y sumas, una lluvia de letras y palabras que se atrapan con una barra, y un piano de colores con canciones. Habla en voz alta en castellano, usa botones grandes y premia cada acierto con estrellas y confeti. Similar a apps infantiles de aprendizaje preescolar, sin anuncios.">
+<meta name="claude:search" content="Juego educativo para niños pequeños con catorce actividades: letras, lectura de sílabas y palabras, contar números, colores, formas, animales y sus sonidos, objetos de la casa, rompecabezas ilustrados, el juego del 15 con fichas que se deslizan, un juego de plataformas donde se salta para atrapar letras y números en orden pasando niveles, carreras de autos donde se atrapan letras, números y sumas, una lluvia de letras y palabras que se atrapan con una barra, y un piano de colores con canciones. Habla en voz alta en castellano, usa botones grandes y premia cada acierto con estrellas y confeti. Similar a apps infantiles de aprendizaje preescolar, sin anuncios.">
 <meta name="theme-color" content="#ffd43b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -101,6 +101,21 @@ main{padding:0 clamp(12px,3vw,28px) 24px;max-width:1240px;margin:0 auto}
 /* con 12 y 16 piezas, en horizontal van de a tres por fila (con 6 y 9, de a dos) para que quepan todas */
 @media (min-aspect-ratio:1/1){.pz.n6 .tray .pc:not(.drag),.pz.n9 .tray .pc:not(.drag){width:calc(var(--pw)*.5);height:calc(var(--ph)*.5)}.pz.n12 .tray .pc:not(.drag),.pz.n16 .tray .pc:not(.drag){width:calc(var(--pw)*.47);height:calc(var(--ph)*.47)}.pz.n12 .tray,.pz.n16 .tray{gap:10px 8px}}
 .slot .pc{width:100%;height:100%;border-radius:0;box-shadow:none;animation:pop .3s}
+/* juego del 15 */
+.q15{display:flex;justify-content:center;align-items:flex-start}
+.q15 .marco{flex:none;background:#8a5a2b;border-radius:20px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);touch-action:none}
+.q15 .cama{position:relative;background:#4a2f14;border-radius:10px;overflow:hidden}
+.q15 .cama::before{content:"";display:block;padding-top:56.25%}
+.fi{position:absolute;border-radius:9px;background-repeat:no-repeat;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.22);cursor:pointer;transition:left .16s,top .16s}
+.mezcla .fi{transition-duration:.05s}
+.fi.hueco{opacity:0;pointer-events:none;transition:opacity .5s}
+.lista .fi{border-radius:0;box-shadow:none}.lista .fi.hueco{opacity:1}
+.fi b{position:absolute;left:5px;top:5px;min-width:1.5em;padding:0 .25em;line-height:1.5;border-radius:.75em;background:#fff;color:#2b2b3a;font-size:clamp(17px,2.6vw,30px);text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.nums .fi b{left:0;right:0;top:50%;margin-top:-.6em;line-height:1.2;background:none;box-shadow:none;color:#fff;font-size:clamp(40px,8vw,96px);text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.qtv{display:none;margin-top:12px;font-size:20px}.tv .qtv{display:block}
+.q15 .muestra{margin-left:18px;flex:0 1 250px;text-align:center;font-weight:700}
+.q15 .muestra img{width:100%;border-radius:14px;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.15);display:block;margin-bottom:8px}
+@media (max-aspect-ratio:1/1){.q15{flex-direction:column;align-items:center}.q15 .muestra{margin:18px 0 0;flex:none;width:min(60%,300px)}}
 /* cuentos */
 .cu-h{margin:4px 0 14px;font-size:clamp(24px,3.4vw,34px)}
 .cu-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
@@ -300,6 +315,8 @@ const HOUSE=[['cama','la','🛏️','¿Dónde dormimos?'],['silla','la','🪑','
 const HEROES=[{img:'img/cara1.jpg',shirt:'#e23b32',pants:'#b9bcc4',shoe:'#3d7bd9'},{img:'img/cara2.jpg',shirt:'#2f6ff0',stripe:'#ffd000',pants:'#1e2a5c',shoe:'#ffd000'}];
 HEROES.forEach(h=>{h.el=new Image();h.el.src=h.img});
 const autoSvg='<svg viewBox="-90 -108 180 114" width="1.65em" height="1.05em" aria-hidden="true"><rect x="-76" y="-32" width="28" height="36" rx="7" fill="#15151f"/><rect x="48" y="-32" width="28" height="36" rx="7" fill="#15151f"/><path d="M-64-52Q-54-100-38-102H38Q54-100 64-52z" fill="#c22118"/><path d="M-55-55Q-47-92-34-94H34Q47-92 55-55z" fill="#fff"/><circle cx="-19" cy="-72" r="13" fill="#2f8ff0"/><circle cx="23" cy="-72" r="13" fill="#2f8ff0"/><circle cx="-19" cy="-72" r="7" fill="#15151f"/><circle cx="23" cy="-72" r="7" fill="#15151f"/><path d="M-82-20Q-84-54-58-58 0-66 58-58 84-54 82-20 0-4-82-20z" fill="#e5281e"/><ellipse cx="-62" cy="-42" rx="13" ry="8" fill="#fff6c9"/><ellipse cx="62" cy="-42" rx="13" ry="8" fill="#fff6c9"/><path d="M-38-40Q0-32 38-40 26-13 0-13-26-13-38-40z" fill="#fff" stroke="#5a0f16" stroke-width="3"/></svg>';
+const quinceSvg='<svg viewBox="0 0 100 100" width="1.05em" height="1.05em" aria-hidden="true"><rect width="100" height="100" rx="12" fill="#5a2412"/><g font-size="24" font-weight="700" text-anchor="middle" font-family="Fredoka,sans-serif">'+
+  [1,2,3,4,5,6,7,8].map((n,i)=>{const x=6+i%3*30,y=6+Math.floor(i/3)*30;return `<rect x="${x}" y="${y}" width="28" height="28" rx="6" fill="${['#ffd43b','#7ddc8f','#8cc8ff'][i%3]}"/><text x="${x+14}" y="${y+23}" fill="#2b2b3a">${n}</text>`}).join('')+'</g></svg>';
 const GAMES={
   salta:{t:'Saltarín',g:heroSvg,k:'#ec4f97',w:1,img:'img/tile-salta.jpg'},
   autos:{t:'Autos',g:autoSvg,k:'#3b3f58'},
@@ -313,6 +330,7 @@ const GAMES={
   animales:{t:'Animales',g:'',k:'#8b5a2b',img:'img/tile-animales.jpg'},
   casa:{t:'Mi casa',g:'',k:'#e8590c',img:'img/tile-casa.jpg'},
   rompe:{t:'Rompecabezas',g:'',k:'#2f9e44',w:1,img:'img/rz-casita.jpg'},
+  quince:{t:'Juego del 15',g:quinceSvg,k:'#b5482a'},
   musica:{t:'Música',g:'♪',k:'var(--c4)'}};
 
 /* ---------- tableta: frases para Lio ----------
@@ -344,7 +362,7 @@ const COSAS={'🍎':['una','manzana'],'⭐':['una','estrella'],'🐟':['un','pez
 const NUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis'];
 const cuenta=(n,e)=>{const [un,s,p]=COSAS[e];return n===1?`${un} ${s}`:`${NUM[n]} ${p||s+'s'}`};
 const INVITA={salta:'Elon y Lio saltan.',autos:'Los autos corren.',lluvia:'Llueven letras.',letras:'Vemos las letras.',palabras:'Vamos a leer.',cuentos:'Escuchamos un cuento.',numeros:'Vamos a contar.',colores:'Vemos los colores.',
-  formas:'Vemos las formas.',animales:'Los animales hablan.',casa:'Esta es mi casa.',rompe:'Armamos un rompecabezas.',musica:'Tocamos música.'};
+  formas:'Vemos las formas.',animales:'Los animales hablan.',casa:'Esta es mi casa.',rompe:'Armamos un rompecabezas.',quince:'Movemos las fichas.',musica:'Tocamos música.'};
 // rompecabezas: lo que se ve en cada imagen; se dice una frase por cada pieza que se coloca
 const VEO={
   'inicio.jpg':['El conejo tiene una zanahoria.','El pajarito vuela.','El oso saluda.','La ardilla está contenta.','El búho mira.'],
@@ -377,7 +395,7 @@ const VEO={
 const nombra=c=>/\d/.test(c)?`El número ${c}.`:`La ${LET[c][0]}, de ${LET[c][1]}.`;
 
 /* ---------- estado guardado ---------- */
-let st={stars:0,lv:{letras:'vocales',palabras:'silabas',numeros:5,musica:'libre',colores:'basicos',formas:'basicas',salta:0,saltaMax:0,autos:0,autosMax:0,lluvia:0,lluviaMax:0,hero:0,animales:'sonido',casa:'nombre',rompe:4,inst:'piano'}};
+let st={stars:0,lv:{letras:'vocales',palabras:'silabas',numeros:5,musica:'libre',colores:'basicos',formas:'basicas',salta:0,saltaMax:0,autos:0,autosMax:0,lluvia:0,lluviaMax:0,hero:0,animales:'sonido',casa:'nombre',rompe:4,quince:15,inst:'piano'}};
 /* ---------- escenas dibujadas para el rompecabezas ---------- */
 const EMOJI_FONT='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 const SCENES={
@@ -604,6 +622,7 @@ function go(s){
   stopGame();
   if(s==='rompe')pzSel=null;
   if(s==='cuentos')cuSel=null;
+  if(s==='quince')qSel=null;
   screen=s;tok++;lock=false;
   if(s!=='home')pushBack();
   calla();repetir=null;
@@ -1118,6 +1137,127 @@ function rompe(){
     };
     pc.onpointerup=drop;pc.onpointercancel=drop;
   });
+}
+
+/* ---------- juego del 15: fichas que se deslizan ----------
+   Usa las mismas imágenes del rompecabezas. Se desordena solo, con movimientos válidos, así siempre tiene solución. */
+let qSel=null;
+const FICHAS=[[3,'3 fichas'],[8,'8 fichas'],[15,'15 fichas']];
+const QNUM={id:'q-numeros',nums:1,cap:'¡Los números están en orden!'};
+const QUIN=[QNUM,...PUZ];
+const qSrc=p=>{
+  if(!p.nums)return pzSrc(p);
+  if(p.src)return p.src;
+  const c=document.createElement('canvas');c.width=900;c.height=506;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,900,506);
+  ['#ef3b3b','#ff8a1f','#e0a800','#2fb556','#2f6ff0','#8a4cf6'].forEach((k,i)=>g.addColorStop(i/5,k));x.fillStyle=g;x.fillRect(0,0,900,506);
+  return p.src=c.toDataURL('image/jpeg',.9);
+};
+function quinceGal(){
+  stopGame();
+  const done=st.qDone||[];
+  app.innerHTML=levelBar('quince',FICHAS,speakerBtn)+
+   `<div class="ask" style="margin:0 0 12px">¿Qué dibujo quieres ordenar?</div>
+    <div class="gal">${QUIN.map((p,i)=>`<button data-p="${i}" class="${done.includes(p.id)?'ok':''}" aria-label="${p.nums?'Números':'Dibujo '+i}">${p.nums?'<span style="font-size:44px;font-weight:700;color:#fff">1 2 3</span>':''}</button>`).join('')}</div>`;
+  bindLevels('quince',quinceGal);
+  const q='¿Qué dibujo quieres ordenar? Toca una imagen.';
+  if(habla()){paseo(q,'[data-p]',b=>QUIN[+b.dataset.p].cap);$('#rep').onclick=()=>repetir()}
+  else{repetir=$('#rep').onclick=()=>say(q);say(q)}
+  const btns=[...app.querySelectorAll('[data-p]')];
+  btns.forEach((b,k)=>setTimeout(()=>{if(b.isConnected)b.style.backgroundImage=`url(${qSrc(QUIN[k])})`},k*15));
+  btns.forEach(b=>b.onclick=()=>{qSel=QUIN[+b.dataset.p];tone(600,.1,'triangle',.2);quince()});
+}
+function quince(){
+  if(!qSel)return quinceGal();
+  stopGame();tok++;const my=tok;
+  const pz=qSel,src=qSrc(pz),n=st.lv.quince,c=n===3?2:n===8?3:4,tot=c*c;
+  const conNum=()=>!!pz.nums||!!st.qNum;
+  app.innerHTML=levelBar('quince',FICHAS,`${pz.nums?'':`<button class="chip${st.qNum?' on':''}" id="qnu">1 2 3</button>`}<button class="chip" id="qay">💡 Ayuda</button><button class="chip" id="qot">🔀 Otra vez</button><button class="chip" id="gal">▦ Elegir otro</button>`+speakerBtn)+
+   `<div class="q15${pz.nums?' nums':''}" id="q15"><div class="marco"><div class="cama lista" id="cama">${Array.from({length:tot},(_,i)=>
+     `<div class="fi${i===tot-1?' hueco':''}" data-i="${i}" style="width:${100/c}%;height:${100/c}%;background-image:url(${src});background-size:${c*100}% ${c*100}%;background-position:${i%c/(c-1)*100}% ${Math.floor(i/c)/(c-1)*100}%">${i<tot-1?`<b>${i+1}</b>`:''}</div>`).join('')}</div></div>
+     <div class="muestra">${pz.nums?'':`<img src="${src}" alt="Así queda el dibujo">`}<span id="qmo"></span><div class="qtv"><b>2 4 6 8</b> mover<br><b>5</b> opciones</div></div></div>`;
+  const caja=$('#q15'),marco=caja.querySelector('.marco'),cama=$('#cama'),fi=[...cama.children];
+  // pos[lugar]=ficha; el hueco es la última ficha
+  let pos=fi.map((_,i)=>i),h=tot-1,movs=0,mejor=0,listo=false,tm=0;
+  // camino: posiciones por las que se pasó desde el dibujo armado; la ayuda vuelve por ahí
+  let camino=[pos.join()],huecos=[h];
+  const pinta=()=>pos.forEach((f,l)=>{fi[f].style.left=l%c*100/c+'%';fi[f].style.top=Math.floor(l/c)*100/c+'%'});
+  const paso=l=>{
+    pos[h]=pos[l];pos[l]=tot-1;h=l;
+    const k=pos.join(),v=camino.indexOf(k);
+    if(v>=0){camino.length=huecos.length=v+1}else{camino.push(k);huecos.push(h)}
+  };
+  const vecinos=l=>[l%c?l-1:-1,l%c<c-1?l+1:-1,l>=c?l-c:-1,l<tot-c?l+c:-1].filter(x=>x>=0);
+  const enSitio=()=>pos.filter((f,l)=>f===l&&f<tot-1).length;
+  const numeros=()=>fi.forEach(f=>{const b=f.querySelector('b');if(b)b.hidden=!conNum()});
+  const cuentaMov=()=>{$('#qmo').textContent=movs===1?'1 movimiento':`${movs} movimientos`};
+  const veo=shuffle(VEO[pz.id]||[pz.cap]);let iv=0;const cuentaVeo=()=>veo[iv++%veo.length];
+  const medida=()=>{
+    const ancho=caja.clientWidth,alto=Math.max(200,innerHeight-caja.getBoundingClientRect().top-window.pageYOffset-28);
+    const lado=innerWidth>innerHeight;
+    marco.style.width=Math.min(lado?ancho*.77:ancho,(alto-20)*16/9+20)+'px';
+  };
+  addEventListener('resize',medida);window.scrollTo(0,0);medida();
+  const q=()=>tvOn()?'Mueve las fichas con las flechas. Ordena el dibujo.':'Toca una ficha al lado del hueco. Ordena el dibujo.';
+  // mueve la ficha del lugar l; si está en la fila o columna del hueco, empuja también las del medio
+  function empuja(l){
+    if(!listo||lock||l===h)return;
+    const fila=Math.floor(l/c)===Math.floor(h/c);
+    if(!fila&&l%c!==h%c){oops();comenta('Esa ficha no puede salir.');return}
+    const d=(l>h?1:-1)*(fila?1:c),f=pos[l];
+    while(h!==l)paso(h+d);
+    movs++;cuentaMov();pinta();tone(420,.07,'sine',.18);
+    revisa(f);
+  }
+  function revisa(f){
+    const e=enSitio();
+    if(e===tot-1){
+      listo=false;cama.classList.add('lista');fi.forEach(x=>{const b=x.querySelector('b');if(b&&!pz.nums)b.hidden=true});
+      st.qDone=[...new Set([...(st.qDone||[]),pz.id])];save();
+      win(`¡Ordenaste el dibujo! ${pz.cap}`,()=>{tm=setTimeout(()=>{if(my===tok){qSel=null;quinceGal()}},1500)});
+    }else if(e>mejor){mejor=e;tone(660,.12,'triangle',.2,.05);comenta(`¡Muy bien! ${pz.nums?`El número ${NUM[f+1]}.`:cuentaVeo()}`)}
+    else if(pz.nums)comenta(`El número ${NUM[f+1]}.`);
+  }
+  function ayuda(){
+    if(!listo||lock||camino.length<2)return;
+    const l=huecos[huecos.length-2],f=pos[l];
+    paso(l);movs++;cuentaMov();pinta();tone(520,.1,'triangle',.2);
+    revisa(f);
+  }
+  function desordena(){
+    let quedan=n===3?4+rnd(5):n===8?60:160,ant=-1;
+    cama.classList.remove('lista');cama.classList.add('mezcla');
+    const da=()=>{
+      if(my!==tok)return;
+      // con 15 fichas da dos movimientos por vez: dura unos 4 segundos
+      for(let k=n===15?2:1;k--;){const v=vecinos(h).filter(x=>x!==ant);ant=h;paso(pick(v));quedan--}
+      pinta();if(quedan%4<2)tone(300+rnd(200),.04,'sine',.06);
+      if(quedan>0||enSitio()>n/4)tm=setTimeout(da,n===3?160:45);
+      else{cama.classList.remove('mezcla');mejor=enSitio();listo=true;cuentaMov();say(q())}
+    };
+    da();
+  }
+  let toque=-9999;
+  fi.forEach((e,f)=>{
+    // responde apenas se apoya el dedo; el clic queda para los controles que solo mandan clics
+    e.onpointerdown=()=>{toque=performance.now();empuja(pos.indexOf(f))};
+    e.onclick=()=>{if(performance.now()-toque>900)empuja(pos.indexOf(f))};
+  });
+  // flechas, números del control o W A S D: la ficha se mueve hacia ese lado, al hueco
+  const kd=e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||targets().includes(document.activeElement))return;
+    const k=tecla(e),l=k===37?(h%c<c-1?h+1:-1):k===39?(h%c?h-1:-1):k===38?(h<tot-c?h+c:-1):k===40?(h>=c?h-c:-1):null;
+    if(l===null)return;e.preventDefault();if(l>=0)empuja(l);
+  };
+  addEventListener('keydown',kd);
+  cleanup=()=>{clearTimeout(tm);removeEventListener('keydown',kd);removeEventListener('resize',medida)};
+  bindLevels('quince',quince);
+  $('#gal').onclick=()=>{tok++;lock=false;qSel=null;quinceGal()};
+  $('#qot').onclick=()=>quince();$('#qay').onclick=ayuda;
+  if($('#qnu'))$('#qnu').onclick=()=>{st.qNum=st.qNum?0:1;save();$('#qnu').classList.toggle('on',!!st.qNum);numeros()};
+  repetir=$('#rep').onclick=()=>say(q());
+  lock=false;numeros();pinta();
+  say('Mira bien el dibujo. Ahora se desordena.');
+  tm=setTimeout(desordena,2200);
 }
 
 /* ---------- saltarín: plataformas con niveles ---------- */
@@ -2166,12 +2306,12 @@ function cuFin(){
   cuSpeak(['Y colorín colorado, este cuento se ha acabado.'],null,()=>{if(my===cuTok)win(`Escuchaste el cuento ${c.t}.`,()=>{})});
 }
 
-const VIEWS={autos,lluvia,letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,musica};
+const VIEWS={autos,lluvia,letras,palabras,cuentos,numeros,colores,formas,salta,animales,casa,rompe,quince,musica};
 
 /* ---------- control remoto del televisor ----------
    Flechas: moverse. OK: elegir. Volver: pantalla anterior. En Música, los números 1 a 8 tocan las teclas. */
 var pushed=false,ignorePop=false,lastFocus={},autoFocusAt=0;
-const deAccion=()=>screen==='salta'||screen==='autos'||screen==='lluvia'; // juegos donde las flechas mueven al personaje
+const deAccion=()=>screen==='salta'||screen==='autos'||screen==='lluvia'||(screen==='quince'&&!!qSel); // juegos donde las flechas mueven al personaje
 function tvOn(){return document.body.classList.contains('tv')}
 if(esTV)document.body.classList.add('tv');
 // el botón Volver del control retrocede en el historial: así vuelve al menú en vez de cerrar la página
@@ -2180,6 +2320,7 @@ function goBack(){
   if(pzCancel&&pzCancel())return true;
   if(screen==='cuentos'&&cuSel!==null){cuTok++;calla();cuSel=null;cuGal();return true}
   if(screen==='rompe'&&pzSel){tok++;lock=false;stopGame();pzSel=null;rompeGal();return true}
+  if(screen==='quince'&&qSel){tok++;lock=false;calla();qSel=null;quinceGal();return true}
   if(screen!=='home'){go('home');return false}
   return false;
 }
@@ -2210,7 +2351,7 @@ function firstTarget(){
   if(deAccion())return null;
   if(screen==='musica'&&lastFocus.wasIn)return ok(`[data-in="${lastFocus.in}"]`);
   if(screen==='cuentos'&&cuSel!==null)return (/^cu(Prev|Next)$/.test(lastFocus.id)&&ok('#'+lastFocus.id))||ok('#cuPlay')||ok('#cuMas');
-  return (screen==='home'&&ok(`[data-g="${lastFocus.g}"]`))||(screen==='cuentos'&&ok(`[data-c="${lastFocus.c}"]`))||(screen==='rompe'&&ok(`[data-p="${lastFocus.p}"]`))
+  return (screen==='home'&&ok(`[data-g="${lastFocus.g}"]`))||(screen==='cuentos'&&ok(`[data-c="${lastFocus.c}"]`))||((screen==='rompe'||screen==='quince')&&ok(`[data-p="${lastFocus.p}"]`))
     ||ok('.tile')||ok('[data-c]')||ok('[data-p]')||ok('#tray .pc')||ok('.key.next')||ok('.key')||ok('.it')||ok('.opt');
 }
 function ensureFocus(){
@@ -2255,7 +2396,8 @@ addEventListener('keydown',e=>{
   const inMenu=targets().includes(cur);
   if(deAccion()&&!overlay()){
     if(!inMenu){ // jugando: las flechas y OK son del personaje; abajo abre las opciones
-      if(dir==='down'){eat();focusEl($('#hb')||$('#rep'))}
+      // en el juego del 15 las cuatro flechas mueven fichas: las opciones se abren con OK
+      if(screen==='quince'?c===13:dir==='down'){eat();focusEl($('#hb')||$('#qay')||$('#rep'))}
       return;
     }
     if(dir==='down'&&cur.closest('.bar')){eat();cur.blur();unring();return}
